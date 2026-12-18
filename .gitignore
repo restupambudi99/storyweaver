@@ -11,6 +11,17 @@ node_modules
 dist
 dist-ssr
 *.local
+.dev.vars*
+.env
+.env.*
+!.env.example
+.astro/
+.wrangler/
+.cf/
+.cloudflare/
+public/app.css
+.emdash/
+.taste-skill/inspect/
 
 # Editor directories and files
 .vscode/*

@@ -14,8 +14,8 @@ export interface NineRouterSettings {
 const STORAGE_KEY = 'storyweaver.9router.settings';
 
 export const DEFAULT_SETTINGS: NineRouterSettings = {
-    baseUrl: (import.meta as any).env?.VITE_NINEROUTER_BASE_URL || 'https://9routers.vpsarenka.site/v1',
-    apiKey: (import.meta as any).env?.VITE_NINEROUTER_API_KEY || '',
+    baseUrl: '/api/router',
+    apiKey: '',
     textModel: (import.meta as any).env?.VITE_NINEROUTER_TEXT_MODEL || '',
     imageModel: (import.meta as any).env?.VITE_NINEROUTER_IMAGE_MODEL || '',
     imageSize: 'auto',
@@ -27,7 +27,7 @@ export const loadSettings = (): NineRouterSettings => {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return { ...DEFAULT_SETTINGS };
         const saved = JSON.parse(raw);
-        const merged = { ...DEFAULT_SETTINGS, ...saved };
+        const merged = { ...DEFAULT_SETTINGS, ...saved, baseUrl: '/api/router', apiKey: '' };
         // Nilai kosong di storage jangan menimpa default dari .env
         (['baseUrl', 'apiKey', 'textModel', 'imageModel'] as const).forEach(k => {
             if (!merged[k]) merged[k] = DEFAULT_SETTINGS[k];
@@ -39,7 +39,7 @@ export const loadSettings = (): NineRouterSettings => {
 };
 
 export const saveSettings = (s: NineRouterSettings, rememberKey: boolean) => {
-    const toSave = rememberKey ? s : { ...s, apiKey: '' };
+    const toSave = { ...s, baseUrl: '/api/router', apiKey: '' };
     localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
 };
 
@@ -49,7 +49,6 @@ const trimBase = (url: string) => url.trim().replace(/\/+$/, '');
 
 const assertReady = (s: NineRouterSettings, needImage = false) => {
     if (!s.baseUrl.trim()) throw new Error('Endpoint 9Router belum diisi.');
-    if (!s.apiKey.trim()) throw new Error('API key 9Router belum diisi. Buka "Pengaturan 9Router" dan isi API key.');
     if (!s.textModel.trim()) throw new Error('Model teks belum dipilih di Pengaturan 9Router.');
     if (needImage && !s.imageModel.trim()) throw new Error('Model gambar belum dipilih di Pengaturan 9Router.');
 };
@@ -60,7 +59,6 @@ const request = async (s: NineRouterSettings, path: string, init: RequestInit = 
         res = await fetch(`${trimBase(s.baseUrl)}${path}`, {
             ...init,
             headers: {
-                'Authorization': `Bearer ${s.apiKey.trim()}`,
                 ...(init.body ? { 'Content-Type': 'application/json' } : {}),
                 ...(init.headers || {}),
             },
@@ -342,7 +340,6 @@ export const regenerateSingleImage = async (s: NineRouterSettings, params: {
 };
 
 export const testConnection = async (s: NineRouterSettings): Promise<string> => {
-    if (!s.apiKey.trim()) throw new Error('Isi API key dulu.');
     const [chat, image] = await Promise.all([listModels(s, 'chat'), listModels(s, 'image').catch(() => [] as string[])]);
     return `Terhubung. ${chat.length} model teks, ${image.length} model gambar tersedia.`;
 };

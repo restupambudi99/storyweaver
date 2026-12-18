@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "storyweaver": {
+      "type": "http",
+      "url": "https://storyweaver.arenka.biz.id/_emdash/api/mcp",
+      "headers": { "Authorization": "Bearer ${STORYWEAVER_MCP_TOKEN}" }
+    }
+  }
+}

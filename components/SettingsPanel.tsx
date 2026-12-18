@@ -20,7 +20,7 @@ const ModelField = ({ label, value, options, onValue, id, hint }: { label: strin
 
 
 const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRememberKeyChange }) => {
-  const isReady = !!(settings.apiKey && settings.textModel && settings.imageModel);
+  const isReady = !!(settings.textModel && settings.imageModel);
   const [open, setOpen] = useState(!isReady);
   const [showKey, setShowKey] = useState(false);
   const [chatModels, setChatModels] = useState<string[]>([]);
@@ -46,9 +46,21 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
     } finally { setBusy(false); }
   };
 
-  const handleSave = () => {
-    saveSettings(settings, rememberKey);
-    setStatus({ ok: true, msg: rememberKey ? 'Tersimpan di browser ini (termasuk API key).' : 'Tersimpan. API key tidak disimpan, hanya dipakai selama tab ini terbuka.' });
+  const handleSave = async () => {
+    setBusy(true); setStatus(null);
+    try {
+      if (settings.apiKey.trim()) {
+        const response = await fetch('/api/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ apiKey: settings.apiKey }) });
+        if (!response.ok) {
+          const result = await response.json() as { message?: string };
+          throw new Error(result.message || 'API key gagal disimpan.');
+        }
+      }
+      saveSettings(settings, false);
+      set({ apiKey: '' });
+      setStatus({ ok: true, msg: 'Pengaturan tersimpan. API key dikelola di server.' });
+    } catch (error) { setStatus({ ok: false, msg: (error as Error).message }); }
+    finally { setBusy(false); }
   };
 
   const handleClear = () => {
@@ -82,15 +94,12 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
                 {showKey ? 'Sembunyikan' : 'Lihat'}
               </button>
             </div>
-            <label className="mt-2 flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
-              <input type="checkbox" checked={rememberKey} onChange={e => onRememberKeyChange(e.target.checked)} className="h-3.5 w-3.5 rounded border-slate-500 bg-slate-700 text-cyan-600" />
-              Ingat API key di browser ini (localStorage). Matikan jika memakai komputer bersama.
-            </label>
+            <p className="mt-2 text-sm text-slate-300">Kosongkan untuk memakai key server yang tersimpan. Klik Simpan sebelum memuat model.</p>
           </div>
 
           <div className="md:col-span-2">
             <label htmlFor="nr-url" className="block text-sm font-medium text-slate-300 mb-1">Endpoint</label>
-            <input id="nr-url" value={settings.baseUrl} onChange={e => set({ baseUrl: e.target.value })} className={inputCls} spellCheck={false} />
+            <p className="text-sm text-slate-300">Koneksi 9Router dikelola di server. Pilih model untuk membuat cerita dan keyframe.</p>
           </div>
 
           <ModelField id="nr-text" label="Model teks (cerita & prompt)" value={settings.textModel} options={chatModels}
@@ -116,7 +125,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
           </div>
 
           <div className="md:col-span-2 flex flex-wrap gap-2">
-            <button onClick={handleLoadModels} disabled={busy || !settings.apiKey}
+            <button onClick={handleLoadModels} disabled={busy}
               className="bg-cyan-600 text-slate-900 font-semibold text-sm py-2 px-4 rounded-md hover:bg-cyan-500 disabled:opacity-50">
               {busy ? 'Menghubungkan...' : 'Tes koneksi & muat model'}
             </button>
@@ -127,7 +136,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
             <p className={`md:col-span-2 text-sm ${status.ok ? 'text-emerald-300' : 'text-red-300'}`}>{status.msg}</p>
           )}
           <p className="md:col-span-2 text-xs text-slate-500">
-            API key hanya dikirim ke endpoint di atas, langsung dari browser Anda. Tidak ada server lain di antaranya.
+            API key tersimpan terenkripsi di server. Permintaan cerita dan gambar diteruskan melalui Worker ke 9Router.
           </p>
         </div>
       )}

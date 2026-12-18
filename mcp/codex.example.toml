@@ -1,0 +1,3 @@
+[mcp_servers.storyweaver]
+url = "https://storyweaver.arenka.biz.id/_emdash/api/mcp"
+bearer_token_env_var = "STORYWEAVER_MCP_TOKEN"
