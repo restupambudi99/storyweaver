@@ -1,3 +1,4 @@
+import type { SpeechPattern } from '../services/storyboard';
 import React, { useState, useEffect } from 'react';
 import { Character } from '../App';
 
@@ -90,6 +91,8 @@ const CharacterInput: React.FC<CharacterInputProps> = ({ character, onCharacterC
 
 
 interface StoryInputFormProps {
+  speechPattern: SpeechPattern;
+  onSpeechPatternChange: (pattern: SpeechPattern) => void;
   storyTitle: string;
   onStoryTitleChange: (title: string) => void;
   useOwnStory: boolean;
@@ -111,6 +114,8 @@ interface StoryInputFormProps {
 }
 
 const StoryInputForm: React.FC<StoryInputFormProps> = ({
+  speechPattern,
+  onSpeechPatternChange,
   storyTitle,
   onStoryTitleChange,
   useOwnStory,
@@ -220,6 +225,15 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
 
                 </select>
             </div>
+        </div>
+        <div>
+          <label htmlFor="speechPattern" className="block text-sm font-medium text-slate-300 mb-2">Pola bicara karakter</label>
+          <select id="speechPattern" value={speechPattern} onChange={e => onSpeechPatternChange(e.target.value as SpeechPattern)} disabled={isLoading} className="w-full bg-slate-700/50 border border-slate-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none">
+            <option value="hook-cta">Hook + CTA: bicara di awal dan akhir</option>
+            <option value="hook-middle-cta">Hook + tengah + CTA: bicara di awal, tengah, akhir</option>
+            <option value="voiceover">Semua voice over, tanpa gerakan bibir</option>
+          </select>
+          <p className="mt-2 text-sm text-slate-400">Adegan bicara memakai lip-sync karakter utama. Adegan lainnya VO tanpa gerakan bibir. Naskah sumber dibaca sekali secara berurutan.</p>
         </div>
         <p className="mt-3 text-sm text-slate-300">Identitas wajah dan pakaian dipertahankan. Aksi, pose, kamera, dan lokasi dibuat beragam sesuai VO dengan kesinambungan tempat. Timecode adalah estimasi 140 kata/menit; periksa kemiripan wajah pada hasil AI.</p>
          <button

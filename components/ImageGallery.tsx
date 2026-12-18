@@ -104,7 +104,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
                 ) : (
                   <>
                     <div className="flex flex-col flex-grow space-y-4">
-                        {asset.voiceOver && <div className="text-sm text-slate-300"><p className="font-semibold text-cyan-400">Adegan {asset.sceneNumber ?? index + 1} · {timecode(asset.startSeconds ?? 0)}–{timecode(asset.endSeconds ?? 0)} (estimasi)</p><p className="mt-2 font-semibold">Voice over · Indonesia</p><p className="mt-1 whitespace-pre-wrap">{asset.voiceOver}</p></div>}
+                        {asset.voiceOver && <div className="text-sm text-slate-300"><p className="font-semibold text-cyan-400">Adegan {asset.sceneNumber ?? index + 1} · {timecode(asset.startSeconds ?? 0)}–{timecode(asset.endSeconds ?? 0)} (estimasi)</p><p className="mt-2 font-semibold">{asset.audioMode === 'onscreen' ? 'Bicara langsung · Lip-sync · Indonesia' : 'Voice over · Tanpa lip-sync · Indonesia'}</p><p className="mt-1 whitespace-pre-wrap">{asset.voiceOver}</p></div>}
 
                         <div>
                             <div className="flex justify-between items-center mb-1">

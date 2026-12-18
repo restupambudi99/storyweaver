@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitNarration, attachTimeline, flowPrompt } from '../services/storyboard.ts';
+import { splitNarration, attachTimeline, flowPrompt, sceneAudioModes } from '../services/storyboard.ts';
 
 test('VO source stays complete, ordered and unchanged across contiguous estimated scenes', () => {
     const source = 'Saya masuk ke dapur. Di meja ada jahe segar. Lalu saya membaca hasil penelitian dengan teliti sebelum mengambil kesimpulan.';
@@ -37,4 +37,21 @@ test('Flow export prioritizes authentic face detail and bounded motion over scen
     assert.match(prompt, /separate prepared keyframe/);
     assert.match(prompt, /not lip-syncing the off-screen narration/);
     assert.match(prompt, /Saya tetap membaca\./);
+});
+
+test('six scenes support hook/CTA, hook/middle/CTA and narration-only without duplicate speech', () => {
+    assert.deepEqual(sceneAudioModes(6, 'hook-cta'), ['onscreen', 'voiceover', 'voiceover', 'voiceover', 'voiceover', 'onscreen']);
+    assert.deepEqual(sceneAudioModes(6, 'hook-middle-cta'), ['onscreen', 'voiceover', 'voiceover', 'onscreen', 'voiceover', 'onscreen']);
+    assert.ok(sceneAudioModes(6, 'voiceover').every(mode => mode === 'voiceover'));
+    assert.deepEqual(sceneAudioModes(1, 'hook-middle-cta'), ['onscreen']);
+    const source = 'Pertama mari perhatikan ini. Kedua kita lihat datanya. Ketiga pahami dulu konteksnya. Keempat baca dengan cermat. Kelima periksa juga batasannya. Terakhir bagikan bila bermanfaat.';
+    const timeline = attachTimeline(splitNarration(source, 6));
+    const modes = sceneAudioModes(6, 'hook-cta');
+    const prompts = timeline.map((sc, i) => flowPrompt({ ...sc, audioMode: modes[i], sceneDescription: 'A reference character in the study.', scenePrompt: 'Natural subtle movement.' }, i));
+    assert.match(prompts[0], /ON-SCREEN SPEECH/);
+    assert.match(prompts[5], /ON-SCREEN SPEECH/);
+    assert.doesNotMatch(prompts[0], /The on-screen subject is not lip-syncing/);
+    assert.match(prompts[1], /OFF-SCREEN VOICE-OVER/);
+    assert.doesNotMatch(prompts[1], /ON-SCREEN SPEECH/);
+    assert.equal(timeline.map(sc => sc.voiceOver).join(' '), source);
 });

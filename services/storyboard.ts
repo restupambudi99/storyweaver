@@ -1,8 +1,18 @@
+export type SpeechPattern = 'hook-cta' | 'hook-middle-cta' | 'voiceover';
+export type AudioMode = 'onscreen' | 'voiceover';
+
+export function sceneAudioModes(count: number, pattern: SpeechPattern): AudioMode[] {
+    const speaking = new Set(pattern === 'voiceover' ? [] : [0, count - 1]);
+    if (pattern === 'hook-middle-cta' && count > 2) speaking.add(Math.floor(count / 2));
+    return Array.from({ length: count }, (_, i) => speaking.has(i) ? 'onscreen' : 'voiceover');
+}
+
 export interface SceneTiming {
     sceneNumber: number;
     voiceOver: string;
     startSeconds: number;
     endSeconds: number;
+    audioMode?: AudioMode;
 }
 
 // Keep every source word in order; prefer sentence boundaries near equal-length beats.
@@ -44,12 +54,17 @@ export function timecode(seconds: number): string {
 
 export function flowPrompt(scene: { sceneDescription: string; scenePrompt: string } & Partial<SceneTiming>, index: number): string {
     const duration = (scene.endSeconds ?? 0) - (scene.startSeconds ?? 0);
+    const speaking = scene.audioMode === 'onscreen';
+    const audio = speaking
+        ? 'ON-SCREEN SPEECH: The single primary reference character visibly speaks the exact Indonesian script below, once, with natural phoneme-synchronized lips and restrained jaw motion. Use a stable eye-level medium close-up with an unobstructed mouth, matching the prepared start frame. Keep identity, teeth and facial proportions stable while allowing anatomically natural speech articulation. No exaggerated mouth opening, repeated syllables, invented words or additional speakers. No simultaneous off-screen narration or doubled voice. Use the same speaker timbre as the voice-over scenes.'
+        : 'OFF-SCREEN VOICE-OVER: Indonesian narration only, verbatim below. The visible characters remain silent with relaxed lips; no lip-sync or mouth movements that imitate the narration. No additional dialogue. Use the same speaker timbre as the on-screen speaking scenes.';
     return `SCENE ${scene.sceneNumber ?? index + 1} — GOOGLE FLOW / GEMINI OMNI PROMPT
 Plain-text creative brief; select an available video model and supported duration in Flow.
 TIMELINE: ${timecode(scene.startSeconds ?? 0)}–${timecode(scene.endSeconds ?? 0)} (estimated ${duration}s at 140 words/minute; align to the actual narration recording).
+AUDIO MODE: ${speaking ? 'On-screen synchronized speech' : 'Off-screen voice-over only'}. This mode overrides any conflicting audio or mouth direction in the scene context below.
 SETUP: Use image-to-video / Frames with this scene's generated keyframe as the start frame. Do not generate from text alone. Where supported, supply the original character photos as additional identity references; a contact sheet depicts ONE person. The scene keyframe controls composition, existing objects and illumination; original photos control facial identity and authentic skin detail. Do not animate the contact-sheet grid. Select an available model and supported duration in Flow; these are creative instructions, not API parameters.
 REFERENCE FIDELITY — PRIORITY OVER ALL MOTION DIRECTIONS BELOW:
-Animate the supplied photograph as observed live-action footage, rather than redesigning or digitally beautifying it. Keep the same facial geometry, age, skin tone, asymmetry, hairline, glasses, physique, clothing and accessories throughout every frame. Retain only the skin detail actually visible in the references: uneven texture, pores, lines, pigmentation and facial hair where present. Do not invent texture or sharpen it excessively. Preserve those details through motion; no temporal skin smoothing, skin whitening, airbrushing, de-aging, waxy/plastic skin, cosmetic retouching, face swapping or idealized symmetrical features. Maintain the keyframe's light direction, exposure, white balance and natural shadows; no beauty lighting or glamour grading. Keep eyes, teeth, ears and glasses stable in shape and position.
+Animate the supplied photograph as observed live-action footage, rather than redesigning or digitally beautifying it. Keep the same facial geometry, age, skin tone, asymmetry, hairline, glasses, physique, clothing and accessories throughout every frame. Retain only the skin detail actually visible in the references: uneven texture, pores, lines, pigmentation and facial hair where present. Do not invent texture or sharpen it excessively. Preserve those details through motion; no temporal skin smoothing, skin whitening, airbrushing, de-aging, waxy/plastic skin, cosmetic retouching, face swapping or idealized symmetrical features. Maintain the keyframe's light direction, exposure, white balance and natural shadows; no beauty lighting or glamour grading. Keep eyes, teeth, ears and glasses anatomically coherent with the original face; allow natural jaw articulation only in the selected on-screen speech mode.
 SCENE CONTEXT — ALREADY ESTABLISHED IN THE START FRAME, NOT A REQUEST TO REBUILD IT:
 ${scene.sceneDescription}
 INTENDED NARRATIVE MOTION — SIMPLIFY WHEN NEEDED TO PRESERVE THE REFERENCE:
@@ -57,10 +72,10 @@ ${scene.scenePrompt}
 MOTION EXECUTION: One continuous shot with one simple, motivated action at normal real-world speed. Begin from the exact start-frame pose. Use modest movement within the visible pose and space; breathing and occasional natural blinks are sufficient for a quiet beat. Keep expression changes restrained and gaze directed at an existing relevant subject. Use a locked-off camera by default; if the intended motion explicitly requires camera travel, allow only one slow, short, stable move. No camera orbit, whip pan, rapid zoom, abrupt head turn, extreme new face angle, exaggerated gestures, idle swaying, repetitive nodding, rubbery limbs, sliding feet, floating hands, jitter, flicker, sudden acceleration or slow-motion drift. Preserve weight, balance, joint limits and grounded foot contact. Existing hand-object contact stays physically connected; do not add complex finger actions or reach for unseen objects. If an action requires a new pose, prop or viewpoint absent from the keyframe, keep this clip simple and use a separate prepared keyframe for that action instead of improvising it.
 OBJECT AND TEMPORAL CONTINUITY: Keep the exact visible object inventory, people count, wardrobe, architecture and spatial layout from the start frame. Occluded objects remain in their physically consistent positions. No new props, extra people, extra hands or fingers, duplicate limbs, floating items, invented text, logos or overlays. Objects retain their size, material and geometry; nothing appears, disappears, melts, morphs, fuses, passes through a body or changes ownership between frames. Background lines and shadows remain stable. Do not add an object simply to illustrate a word in the narration.
 STYLE: Hyperrealistic live-action photography with the original unretouched face and restrained documentary movement. Realism comes from reference fidelity and physically plausible motion, not enhanced beauty or artificial crispness. No cartoon, anime, illustration, CGI, beauty filters, captions or graphic overlays.
-AUDIO: Indonesian off-screen narration, verbatim below. No extra dialogue. Subtle location-appropriate ambience below the narration; no overpowering music. Keep the same narrator across scenes. For exact wording and timing, use the original voice-over recording in the final edit.
-VOICE-OVER (Indonesian, do not translate or rewrite):
+AUDIO: ${audio} Subtle location-appropriate ambience below speech; no overpowering music. Keep one consistent voice across the full video. Match the original voice recording where supported. Verify wording and synchronization in the final edit; do not layer a second narration over the same line.
+${speaking ? 'SPOKEN SCRIPT' : 'VOICE-OVER'} (Indonesian, do not translate or rewrite):
 ${scene.voiceOver ?? ''}
-EDITING: Preserve screen direction, recurring props and location geography from the previous scene. Variety belongs BETWEEN separately prepared scene keyframes; keep this clip faithful to its own start frame. No internal jump cuts or scene transformations. The on-screen subject is not lip-syncing the off-screen narration: keep lips relaxed unless the source explicitly calls for visible speech. If this beat exceeds the selected model's clip duration, generate consecutive shots from prepared keyframes and assemble under the continuous narration; do not rush or truncate the voice-over.
+EDITING: Preserve screen direction, recurring props and location geography from the previous scene. Variety belongs BETWEEN separately prepared scene keyframes; keep this clip faithful to its own start frame. No internal jump cuts or scene transformations. ${speaking ? 'Keep the speaking face visible and in focus throughout its line; no cutaway while that line is being spoken.' : 'The on-screen subject is not lip-syncing the off-screen narration; keep lips relaxed.'} If this beat exceeds the selected model's clip duration, split at natural sentence boundaries into consecutive shots from prepared keyframes and assemble with continuous speech, preserving each word exactly once; do not rush or truncate the voice-over.
 Guide: https://support.google.com/flow/answer/16353334?hl=en
 `;
 }

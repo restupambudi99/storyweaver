@@ -1,3 +1,4 @@
+import type { SpeechPattern } from './services/storyboard';
 import type { VideoAsset } from './services/nineRouterService';
 import React, { useState, useCallback } from 'react';
 import Header from './components/Header';
@@ -40,6 +41,7 @@ const App: React.FC = () => {
   ]);
   const [numberOfImages, setNumberOfImages] = useState<number>(5);
   const [useReferenceOutfit, setUseReferenceOutfit] = useState<boolean>(true);
+  const [speechPattern, setSpeechPattern] = useState<SpeechPattern>('hook-cta');
   const [dialogLanguage, setDialogLanguage] = useState<'indonesian' | 'english'>('indonesian');
   const [generatedAssets, setGeneratedAssets] = useState<GeneratedAsset[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -141,7 +143,7 @@ const App: React.FC = () => {
       const { assets, storySetting, characterOutfits } = await generateVideoAssets(settings, storyContent, useOwnStory, characterDataForApi, numberOfImages, true, dialogLanguage, setLoadingMessage, (asset, index) => {
         partialAssets[index] = asset;
         setGeneratedAssets(partialAssets.filter(Boolean));
-      });
+      }, speechPattern);
       const failed = assets.filter(a => !a.imageUrl).length;
       if (failed > 0) setError(`${failed} gambar gagal dibuat. Klik "Edit Adegan" lalu "Simpan & Buat Ulang" pada kartu yang gagal untuk mencoba lagi.`);
       
@@ -156,7 +158,7 @@ const App: React.FC = () => {
       setIsLoading(false);
       setLoadingMessage('');
     }
-  }, [settings, mainIdea, useOwnStory, customStory, characters, numberOfImages, useReferenceOutfit, dialogLanguage]);
+  }, [settings, mainIdea, useOwnStory, customStory, characters, numberOfImages, useReferenceOutfit, dialogLanguage, speechPattern]);
 
   const handleRegenerate = useCallback(async (index: number, newSceneDescription: string) => {
     const filledCharacters = characters.filter(c => c.name.trim() && c.image);
@@ -215,6 +217,8 @@ const App: React.FC = () => {
           <div className="bg-slate-800 p-6 sm:p-8 rounded-2xl border border-slate-700">
             <SettingsPanel settings={settings} onChange={setSettings} rememberKey={rememberKey} onRememberKeyChange={setRememberKey} />
             <StoryInputForm
+              speechPattern={speechPattern}
+              onSpeechPatternChange={setSpeechPattern}
               storyTitle={mainIdea}
               onStoryTitleChange={setMainIdea}
               useOwnStory={useOwnStory}
