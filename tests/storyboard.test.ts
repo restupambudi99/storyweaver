@@ -17,7 +17,7 @@ test('VO source stays complete, ordered and unchanged across contiguous estimate
 });
 
 test('Flow export includes editable scene action, exact Indonesian narration and timing guidance', () => {
-    const prompt = flowPrompt({ sceneDescription: 'Over-shoulder shot at the kitchen table.', scenePrompt: 'Slow push toward the notebook.', ...attachTimeline(['Saya membaca penelitian.'])[0] }, 1);
+    const prompt = flowPrompt({ sceneDescription: 'Over-shoulder shot at the kitchen table.', scenePrompt: 'Slow push toward the notebook.', ...attachTimeline(['Saya membaca penelitian.'])[0], sceneNumber: 2 }, 1);
     assert.match(prompt, /SCENE 2/);
     assert.match(prompt, /Over-shoulder shot at the kitchen table/);
     assert.match(prompt, /Saya membaca penelitian\./);

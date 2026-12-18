@@ -1,4 +1,5 @@
 export interface SceneTiming {
+    sceneNumber: number;
     voiceOver: string;
     startSeconds: number;
     endSeconds: number;
@@ -30,10 +31,10 @@ export function splitNarration(source: string, count: number): string[] {
 
 export function attachTimeline(voices: string[]): SceneTiming[] {
     let cursor = 0;
-    return voices.map(voiceOver => {
+    return voices.map((voiceOver, index) => {
         const startSeconds = cursor;
         cursor += Math.max(1, Math.ceil(voiceOver.trim().split(/\s+/).length * 60 / 140));
-        return { voiceOver, startSeconds, endSeconds: cursor };
+        return { sceneNumber: index + 1, voiceOver, startSeconds, endSeconds: cursor };
     });
 }
 
@@ -43,7 +44,7 @@ export function timecode(seconds: number): string {
 
 export function flowPrompt(scene: { sceneDescription: string; scenePrompt: string } & Partial<SceneTiming>, index: number): string {
     const duration = (scene.endSeconds ?? 0) - (scene.startSeconds ?? 0);
-    return `SCENE ${index + 1} — GOOGLE FLOW / GEMINI OMNI PROMPT
+    return `SCENE ${scene.sceneNumber ?? index + 1} — GOOGLE FLOW / GEMINI OMNI PROMPT
 Plain-text creative brief; select an available video model and supported duration in Flow.
 TIMELINE: ${timecode(scene.startSeconds ?? 0)}–${timecode(scene.endSeconds ?? 0)} (estimated ${duration}s at 140 words/minute; align to the actual narration recording).
 REFERENCES: Upload this scene's keyframe as a starting frame and the original character photos as identity references where supported. A contact sheet depicts one person. Keep facial identity, physique, hairstyle, glasses, wardrobe and accessories consistent; no beautification or identity drift.
