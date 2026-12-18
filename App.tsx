@@ -211,7 +211,7 @@ const App: React.FC = () => {
       <div className="w-full max-w-5xl mx-auto">
         <Header />
         <main className="mt-8">
-          <div className="bg-slate-800/50 backdrop-blur-sm p-6 sm:p-8 rounded-2xl shadow-2xl border border-slate-700">
+          <div className="bg-slate-800 p-6 sm:p-8 rounded-2xl border border-slate-700">
             <SettingsPanel settings={settings} onChange={setSettings} rememberKey={rememberKey} onRememberKeyChange={setRememberKey} />
             <StoryInputForm
               storyTitle={mainIdea}

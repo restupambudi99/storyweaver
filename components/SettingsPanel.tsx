@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { NineRouterSettings, listModels, testConnection, saveSettings, clearSavedSettings, DEFAULT_SETTINGS } from '../services/nineRouterService';
 
 interface Props {
@@ -20,13 +20,24 @@ const ModelField = ({ label, value, options, onValue, id, hint }: { label: strin
 
 
 const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRememberKeyChange }) => {
-  const isReady = !!(settings.textModel && settings.imageModel);
+  const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean | null>(null);
+  const isReady = !!(settings.textModel && settings.imageModel && serverKeyConfigured);
   const [open, setOpen] = useState(!isReady);
   const [showKey, setShowKey] = useState(false);
   const [chatModels, setChatModels] = useState<string[]>([]);
   const [imageModels, setImageModels] = useState<string[]>([]);
   const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetch('/api/settings').then(async response => {
+      if (!response.ok) throw new Error('Status API key server gagal dibaca.');
+      const result = await response.json() as { configured: boolean };
+      if (active) setServerKeyConfigured(result.configured);
+    }).catch(error => { if (active) setStatus({ ok: false, msg: error.message }); });
+    return () => { active = false; };
+  }, []);
 
   const set = (patch: Partial<NineRouterSettings>) => onChange({ ...settings, ...patch });
 
@@ -55,6 +66,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
           const result = await response.json() as { message?: string };
           throw new Error(result.message || 'API key gagal disimpan.');
         }
+        setServerKeyConfigured(true);
       }
       saveSettings(settings, false);
       set({ apiKey: '' });
@@ -72,10 +84,10 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
 
   return (
     <div className="mb-6 rounded-xl border border-slate-600 bg-slate-900/60">
-      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-4 py-3 text-left">
-        <span className="font-semibold text-slate-200 flex items-center gap-2">
+      <button onClick={() => setOpen(!open)} aria-expanded={open} className="w-full grid grid-cols-[1fr_auto] items-center gap-3 px-4 py-3 text-left">
+        <span className="min-w-0 font-semibold text-slate-200 flex flex-wrap items-center gap-2">
           <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-cyan-400" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" /></svg>
-          Pengaturan 9Router
+          <span>Pengaturan 9Router</span>
           <span className={`text-xs px-2 py-0.5 rounded-full ${isReady ? 'bg-emerald-900/60 text-emerald-300' : 'bg-amber-900/60 text-amber-300'}`}>
             {isReady ? 'Siap' : 'Belum lengkap'}
           </span>
@@ -94,7 +106,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
                 {showKey ? 'Sembunyikan' : 'Lihat'}
               </button>
             </div>
-            <p className="mt-2 text-sm text-slate-300">Kosongkan untuk memakai key server yang tersimpan. Klik Simpan sebelum memuat model.</p>
+            <p className="mt-2 text-sm text-slate-300">{serverKeyConfigured === null ? 'Memeriksa API key server...' : serverKeyConfigured ? 'Key server tersedia. Kosongkan kolom ini untuk tetap memakainya.' : 'Key server belum diisi. Masukkan API key lalu klik Simpan sebelum memuat model.'}</p>
           </div>
 
           <div className="md:col-span-2">
@@ -129,7 +141,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
               className="bg-cyan-600 text-slate-900 font-semibold text-sm py-2 px-4 rounded-md hover:bg-cyan-500 disabled:opacity-50">
               {busy ? 'Menghubungkan...' : 'Tes koneksi & muat model'}
             </button>
-            <button onClick={handleSave} className="bg-purple-600 text-white font-semibold text-sm py-2 px-4 rounded-md hover:bg-purple-500">Simpan</button>
+            <button onClick={handleSave} disabled={busy} className="bg-slate-100 text-slate-950 font-semibold text-sm py-2 px-4 rounded-md hover:bg-white disabled:opacity-50">Simpan</button>
             <button onClick={handleClear} className="bg-slate-700 text-slate-300 font-semibold text-sm py-2 px-4 rounded-md hover:bg-red-700 hover:text-white">Hapus dari browser</button>
           </div>
           {status && (

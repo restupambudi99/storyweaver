@@ -21,6 +21,7 @@ dist-ssr
 .cloudflare/
 public/app.css
 .emdash/
+.secrets/
 .taste-skill/inspect/
 
 # Editor directories and files

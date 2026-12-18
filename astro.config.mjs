@@ -13,6 +13,7 @@ export default defineConfig({
     storage: r2({ binding: 'MEDIA' }),
     fonts: false,
     coEditing: false,
+    toolbar: false,
     middleware: { outer: './src/server/access.ts' },
     auth: { type: 'storyweaver-password', entrypoint: './src/server/auth.ts', config: { autoProvision: true, syncRoles: true } },
   })],

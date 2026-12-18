@@ -35,8 +35,8 @@ const CharacterInput: React.FC<CharacterInputProps> = ({ character, onCharacterC
              <button
                 onClick={onRemove}
                 disabled={isRemoveDisabled || isLoading}
-                className="text-slate-500 hover:text-red-400 disabled:text-slate-700 disabled:cursor-not-allowed transition-colors"
-                aria-label={`Remove Character ${characterNumber}`}
+                className="w-11 h-11 shrink-0 flex items-center justify-center text-slate-300 hover:text-red-400 disabled:text-slate-500 disabled:cursor-not-allowed transition-colors"
+                aria-label={`Hapus Karakter ${characterNumber}`}
             >
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" /></svg>
             </button>
@@ -78,7 +78,7 @@ const CharacterInput: React.FC<CharacterInputProps> = ({ character, onCharacterC
           {imagePreview ? (
             <img src={imagePreview} alt={`Character ${characterNumber} preview`} className="w-full h-full object-cover" />
           ) : (
-            <div className="text-center text-slate-500 p-2">
+            <div className="text-center text-slate-300 p-2">
               <svg xmlns="http://www.w3.org/2000/svg" className="mx-auto h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" /></svg>
               <p className="mt-1 text-xs">Pratinjau Gambar</p>
             </div>
@@ -237,7 +237,7 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
          <button
           onClick={onSubmit}
           disabled={isButtonDisabled}
-          className="w-full mt-4 bg-gradient-to-r from-purple-500 to-cyan-500 text-white font-bold py-3 px-4 rounded-lg shadow-lg hover:shadow-cyan-500/50 transition-all duration-300 transform hover:-translate-y-1 disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none disabled:shadow-none"
+          className="w-full mt-4 bg-cyan-400 text-slate-950 font-bold py-3 px-4 rounded-lg hover:bg-cyan-300 transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isLoading ? 'Sedang membuat...' : 'Buat Gambar & Prompt'}
         </button>

@@ -3,6 +3,7 @@ import { bindings, defineConfig } from 'cf/config';
 export default defineConfig({
   worker: {
     name: 'storyweaver',
+    domains: ['storyweaver.arenka.biz.id'],
     compatibilityDate: '2026-12-18',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/worker.ts',

@@ -7,7 +7,7 @@ export const ALL: APIRoute = async ({ request, params }) => {
   if (allowed.get(params.path || '') !== request.method) return Response.json({ message: 'Rute tidak tersedia' }, { status: 404 });
   let key: string | null;
   try { key = await getRouterKey(); } catch { return Response.json({ message: 'Pengaturan 9Router gagal dibaca.' }, { status: 503 }); }
-  if (!key) return Response.json({ message: 'Secret NINEROUTER_API_KEY belum dikonfigurasi.' }, { status: 503 });
+  if (!key) return Response.json({ message: 'API key belum diisi. Masukkan key pada Pengaturan 9Router lalu klik Simpan.' }, { status: 503 });
   const body = request.method === 'POST' ? await request.text() : undefined;
   if (body && new TextEncoder().encode(body).length > 25 * 1024 * 1024) return Response.json({ message: 'Ukuran permintaan maksimal 25 MB.' }, { status: 413 });
   try {

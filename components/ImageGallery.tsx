@@ -37,7 +37,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
 
   return (
     <div className="mt-8">
-      <h3 className="text-2xl font-bold mb-6 text-transparent bg-clip-text bg-gradient-to-r from-purple-400 to-cyan-400">
+      <h3 className="text-2xl font-bold mb-6 text-slate-100">
         Keyframe & Prompt Adegan
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -47,7 +47,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
           const isAnotherActionInProgress = regeneratingIndex !== null || editingIndex !== null;
 
           return (
-            <div key={index} className="bg-slate-800/70 rounded-xl overflow-hidden shadow-2xl flex flex-col border border-slate-700 transition-opacity duration-300">
+            <div key={index} className="bg-slate-800 rounded-xl overflow-hidden flex flex-col border border-slate-700 transition-opacity duration-300">
               <div className="w-full bg-slate-900 relative">
                 {asset.imageUrl ? (
                   <img 
@@ -87,7 +87,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
                         <button
                             onClick={() => handleRegenerateClick(index)}
                             disabled={isRegenerating || !editedDescription.trim()}
-                            className="w-full bg-purple-600 text-white font-semibold py-2 px-4 rounded-md hover:bg-purple-500 transition-colors duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="w-full bg-cyan-400 text-slate-950 font-semibold py-2 px-4 rounded-md hover:bg-cyan-300 transition-colors duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             {isRegenerating ? 'Memproses...' : 'Simpan & Buat Ulang'}
                         </button>
@@ -105,7 +105,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
                     <div className="flex flex-col flex-grow space-y-4">
                         <div>
                             <div className="flex justify-between items-center mb-1">
-                                <p className="text-slate-400 text-xs font-semibold uppercase tracking-wider">Prompt Adegan</p>
+                                <p className="text-slate-300 text-sm font-semibold">Prompt Adegan</p>
                                 <button
                                     onClick={() => handleCopyPrompt(asset.scenePrompt, index)}
                                     disabled={isAnotherActionInProgress}
@@ -131,7 +131,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
                         <a
                             href={asset.imageUrl || undefined}
                             download={`keyframe-${index + 1}.png`}
-                            className={`w-full text-center bg-purple-600 text-white font-semibold py-2 px-3 rounded-md hover:bg-purple-500 transition-colors duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-500 ${isAnotherActionInProgress || !asset.imageUrl ? 'opacity-50 pointer-events-none' : ''}`}
+                            className={`w-full text-center bg-cyan-400 text-slate-950 font-semibold py-2 px-3 rounded-md hover:bg-cyan-300 transition-colors duration-200 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 ${isAnotherActionInProgress || !asset.imageUrl ? 'opacity-50 pointer-events-none' : ''}`}
                         >
                             Unduh
                         </a>
