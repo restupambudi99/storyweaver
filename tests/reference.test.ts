@@ -14,6 +14,9 @@ test('GPT native menerima referensi sekali, ukuran auto, dan aturan terkunci mes
     assert.match(body.prompt, /Preserve the original face exactly/);
     assert.match(body.prompt, /original lighting/);
     assert.match(body.prompt, /Do not relight or change outfits/);
+    assert.match(body.prompt, /hyperrealistic photographic keyframe/);
+    assert.match(body.prompt, /No cartoon, anime, illustration/);
+    assert.match(body.prompt, /Reference identity and fidelity take precedence/);
     assert.equal((init?.headers as Record<string, string>).Accept, 'text/event-stream');
     return new Response(': keepalive\n\nevent: done\ndata: {"data":[{"b64_json":"fixture"}]}\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
   };
