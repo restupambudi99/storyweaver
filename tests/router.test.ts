@@ -8,7 +8,7 @@ test('storyboard, keyframe, dan regenerasi melalui proxy tanpa membawa API key',
   globalThis.fetch = async (url, init) => {
     calls.push(String(url));
     assert(!JSON.stringify(init?.headers).includes('do-not-send'));
-    if (String(url).endsWith('/chat/completions')) return Response.json({ choices: [{ message: { content: JSON.stringify({ storySetting: 'Test set', characterOutfits: [], scenes: [{ sceneDescription: 'Test scene', scenePrompt: 'Test movement' }] }) } }] });
+    if (String(url).endsWith('/chat/completions')) return Response.json({ choices: [{ message: { content: JSON.stringify({ storySetting: 'Test set', characterOutfits: [], scenes: [{ sceneDescription: 'Test scene', scenePrompt: 'Test movement', voiceOver: 'Saya membaca naskah.' }] }) } }] });
     return Response.json({ data: [{ b64_json: 'test-image' }] });
   };
   try {

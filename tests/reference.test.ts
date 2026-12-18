@@ -12,8 +12,8 @@ test('GPT native menerima referensi sekali, ukuran auto, dan aturan terkunci mes
     assert.equal(body.images.length, 1);
     assert.equal(body.image, undefined);
     assert.match(body.prompt, /Preserve the original face exactly/);
-    assert.match(body.prompt, /original lighting/);
-    assert.match(body.prompt, /Do not relight or change outfits/);
+    assert.match(body.prompt, /Natural expressions, new poses and actions are allowed/);
+    assert.match(body.prompt, /Change background, framing, camera angle and scene lighting/);
     assert.match(body.prompt, /hyperrealistic photographic keyframe/);
     assert.match(body.prompt, /No cartoon, anime, illustration/);
     assert.match(body.prompt, /Reference identity and fidelity take precedence/);
@@ -44,6 +44,9 @@ test('hasil parsial dikirim dan konteks tetap tersedia ketika provider gagal', a
     assert.deepEqual(partial, [0]);
     assert.equal(result.storySetting, 'Fixture set');
     assert.equal(result.assets[0].imageUrl, null);
+    assert.equal(result.assets[0].voiceOver, 'Fixture story');
+    assert.equal(result.assets[0].startSeconds, 0);
+    assert.ok(result.assets[0].endSeconds! > 0);
     assert.match(result.assets[0].error || '', /Provider unavailable/);
   } finally { globalThis.fetch = original; }
 });

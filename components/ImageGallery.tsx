@@ -1,3 +1,4 @@
+import { flowPrompt, timecode } from '../services/storyboard';
 import React, { useState, useEffect } from 'react';
 import { GeneratedAsset } from '../App';
 
@@ -103,6 +104,8 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
                 ) : (
                   <>
                     <div className="flex flex-col flex-grow space-y-4">
+                        {asset.voiceOver && <div className="text-sm text-slate-300"><p className="font-semibold text-cyan-400">Adegan {index + 1} · {timecode(asset.startSeconds ?? 0)}–{timecode(asset.endSeconds ?? 0)} (estimasi)</p><p className="mt-2 font-semibold">Voice over · Indonesia</p><p className="mt-1 whitespace-pre-wrap">{asset.voiceOver}</p></div>}
+
                         <div>
                             <div className="flex justify-between items-center mb-1">
                                 <p className="text-slate-300 text-sm font-semibold">Prompt Adegan</p>
@@ -136,6 +139,7 @@ const ImageGallery: React.FC<ImageGalleryProps> = ({ assets, editingIndex, onSet
                             Unduh
                         </a>
                     </div>
+                    <a href={`data:text/plain;charset=utf-8,${encodeURIComponent(flowPrompt(asset, index))}`} download={`scene-${String(index + 1).padStart(2, '0')}-gemini-omni.txt`} className="mt-2 min-h-[44px] flex items-center justify-center text-center border border-cyan-500 text-cyan-300 font-semibold py-2 px-3 rounded-md hover:bg-slate-700 text-sm">Download Prompt Gemini Omni</a>
                   </>
                 )}
               </div>

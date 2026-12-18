@@ -1,3 +1,4 @@
+import type { VideoAsset } from './services/nineRouterService';
 import React, { useState, useCallback } from 'react';
 import Header from './components/Header';
 import StoryInputForm from './components/StoryInputForm';
@@ -13,12 +14,7 @@ export interface Character {
   height?: number;
 }
 
-export interface GeneratedAsset {
-  imageUrl: string | null;
-  error?: string;
-  scenePrompt: string;
-  sceneDescription: string;
-}
+export interface GeneratedAsset extends VideoAsset {}
 
 const fileToBase64 = (file: File): Promise<{ base64Data: string; mimeType: string }> => {
   return new Promise((resolve, reject) => {
@@ -37,7 +33,7 @@ const App: React.FC = () => {
   const [settings, setSettings] = useState<NineRouterSettings>(() => loadSettings());
   const [rememberKey, setRememberKey] = useState<boolean>(true);
   const [mainIdea, setMainIdea] = useState<string>('');
-  const [useOwnStory, setUseOwnStory] = useState<boolean>(false);
+  const [useOwnStory, setUseOwnStory] = useState<boolean>(true);
   const [customStory, setCustomStory] = useState<string>('');
   const [characters, setCharacters] = useState<Character[]>([
     { name: '', image: null },
@@ -197,6 +193,7 @@ const App: React.FC = () => {
                 imageUrl: newImageUrl,
                 error: undefined,
                 sceneDescription: newSceneDescription,
+                scenePrompt: newSceneDescription,
             };
             return newAssets;
         });

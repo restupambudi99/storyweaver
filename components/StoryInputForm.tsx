@@ -130,7 +130,7 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
   onSubmit,
   isLoading,
 }) => {
-  
+
   const handleNumberChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = Math.max(5, Math.min(20, Number(e.target.value)));
     onNumberOfImagesChange(value);
@@ -154,19 +154,19 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
                 disabled={isLoading}
             />
             <label htmlFor="useOwnStory" className="ml-2 block text-sm text-slate-300 cursor-pointer">
-                Tulis cerita sendiri (bukan tema)
+                Gunakan naskah voice over sendiri
             </label>
         </div>
         {useOwnStory ? (
              <div>
                 <label htmlFor="customStory" className="block text-sm font-medium text-slate-300 mb-2">
-                    1. Cerita Anda
+                    1. Naskah voice over (Bahasa Indonesia)
                 </label>
                 <textarea
                     id="customStory"
                     value={customStory}
                     onChange={(e) => onCustomStoryChange(e.target.value)}
-                    placeholder="Tulis cerita pendek dengan karakter Anda. Tiap paragraf bisa jadi satu adegan."
+                    placeholder="Tempel naskah VO Bahasa Indonesia. Kata-katanya dipertahankan dan dibagi berurutan ke setiap adegan."
                     rows={8}
                     className="w-full bg-slate-700/50 border border-slate-600 rounded-lg px-4 py-2 text-white focus:ring-2 focus:ring-cyan-500 focus:outline-none transition"
                     disabled={isLoading}
@@ -188,7 +188,7 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
             />
             </div>
         )}
-       
+
         <div className="grid grid-cols-2 gap-4">
             <div>
                 <label htmlFor="numberOfImages" className="block text-sm font-medium text-slate-300 mb-2">
@@ -207,7 +207,7 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
             </div>
             <div>
                 <label htmlFor="dialogLanguage" className="block text-sm font-medium text-slate-300 mb-2">
-                    3. Bahasa Dialog
+                    3. Bahasa Voice Over
                 </label>
                 <select
                     id="dialogLanguage"
@@ -217,11 +217,11 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
                     disabled={isLoading}
                 >
                     <option value="indonesian">Indonesia</option>
-                    <option value="english">Inggris</option>
+
                 </select>
             </div>
         </div>
-        <p className="mt-3 text-sm text-slate-300">Aturan referensi terkunci: jangan ubah wajah, pakaian, pencahayaan, atau latar foto. Periksa hasil karena model generatif masih dapat mengubah detail.</p>
+        <p className="mt-3 text-sm text-slate-300">Identitas wajah dan pakaian dipertahankan. Aksi, pose, kamera, dan lokasi dibuat beragam sesuai VO dengan kesinambungan tempat. Timecode adalah estimasi 140 kata/menit; periksa kemiripan wajah pada hasil AI.</p>
          <button
           onClick={onSubmit}
           disabled={isButtonDisabled}
