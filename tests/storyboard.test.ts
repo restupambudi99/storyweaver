@@ -25,3 +25,16 @@ test('Flow export includes editable scene action, exact Indonesian narration and
     assert.match(prompt, /do not rush or truncate/);
     assert.match(prompt, /No cartoon/);
 });
+
+test('Flow export prioritizes authentic face detail and bounded motion over scene invention', () => {
+    const prompt = flowPrompt({ sceneDescription: 'A man at a desk.', scenePrompt: 'Orbit the subject and invent new props.', voiceOver: 'Saya tetap membaca.' }, 0);
+    assert.match(prompt, /PRIORITY OVER ALL MOTION DIRECTIONS BELOW/);
+    assert.match(prompt, /no temporal skin smoothing/);
+    assert.match(prompt, /Do not invent texture/);
+    assert.match(prompt, /locked-off camera by default/);
+    assert.match(prompt, /No camera orbit/);
+    assert.match(prompt, /exact visible object inventory/);
+    assert.match(prompt, /separate prepared keyframe/);
+    assert.match(prompt, /not lip-syncing the off-screen narration/);
+    assert.match(prompt, /Saya tetap membaca\./);
+});
