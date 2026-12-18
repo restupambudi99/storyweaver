@@ -37,6 +37,10 @@ test('Flow export prioritizes authentic face detail and bounded motion over scen
     assert.match(prompt, /separate prepared keyframe/);
     assert.match(prompt, /not lip-syncing the off-screen narration/);
     assert.match(prompt, /Saya tetap membaca\./);
+    assert.match(prompt, /WARDROBE COLOR LOCK/);
+    assert.match(prompt, /black shirt stays black, not blue/);
+    assert.match(prompt, /underlying color remains unchanged/);
+    assert.match(prompt, /correct or regenerate that keyframe before animation/);
 });
 
 test('six scenes support hook/CTA, hook/middle/CTA and narration-only without duplicate speech', () => {
