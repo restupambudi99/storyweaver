@@ -1,0 +1,138 @@
+import React, { useState } from 'react';
+import { NineRouterSettings, listModels, testConnection, saveSettings, clearSavedSettings, DEFAULT_SETTINGS } from '../services/nineRouterService';
+
+interface Props {
+  settings: NineRouterSettings;
+  onChange: (s: NineRouterSettings) => void;
+  rememberKey: boolean;
+  onRememberKeyChange: (v: boolean) => void;
+}
+
+const inputCls = "w-full bg-slate-700/50 border border-slate-600 rounded-md px-3 py-2 text-white text-sm focus:ring-2 focus:ring-cyan-500 focus:outline-none transition";
+
+const ModelField = ({ label, value, options, onValue, id, hint }: { label: string; value: string; options: string[]; onValue: (v: string) => void; id: string; hint: string }) => (
+  <div>
+    <label htmlFor={id} className="block text-sm font-medium text-slate-300 mb-1">{label}</label>
+    <input id={id} list={`${id}-list`} value={value} onChange={e => onValue(e.target.value)} placeholder={hint} className={inputCls} autoComplete="off" />
+    <datalist id={`${id}-list`}>{options.map(m => <option key={m} value={m} />)}</datalist>
+  </div>
+);
+
+
+const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRememberKeyChange }) => {
+  const isReady = !!(settings.apiKey && settings.textModel && settings.imageModel);
+  const [open, setOpen] = useState(!isReady);
+  const [showKey, setShowKey] = useState(false);
+  const [chatModels, setChatModels] = useState<string[]>([]);
+  const [imageModels, setImageModels] = useState<string[]>([]);
+  const [status, setStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const set = (patch: Partial<NineRouterSettings>) => onChange({ ...settings, ...patch });
+
+  const handleLoadModels = async () => {
+    setBusy(true); setStatus(null);
+    try {
+      const msg = await testConnection(settings);
+      const [c, i] = await Promise.all([listModels(settings, 'chat'), listModels(settings, 'image').catch(() => [] as string[])]);
+      setChatModels(c); setImageModels(i);
+      const patch: Partial<NineRouterSettings> = {};
+      if (!settings.textModel && c[0]) patch.textModel = c[0];
+      if (!settings.imageModel && i[0]) patch.imageModel = i[0];
+      if (Object.keys(patch).length) set(patch);
+      setStatus({ ok: true, msg });
+    } catch (e) {
+      setStatus({ ok: false, msg: (e as Error).message });
+    } finally { setBusy(false); }
+  };
+
+  const handleSave = () => {
+    saveSettings(settings, rememberKey);
+    setStatus({ ok: true, msg: rememberKey ? 'Tersimpan di browser ini (termasuk API key).' : 'Tersimpan. API key tidak disimpan, hanya dipakai selama tab ini terbuka.' });
+  };
+
+  const handleClear = () => {
+    clearSavedSettings();
+    onChange({ ...DEFAULT_SETTINGS });
+    setChatModels([]); setImageModels([]);
+    setStatus({ ok: true, msg: 'Pengaturan dan API key dihapus dari browser ini.' });
+  };
+
+  return (
+    <div className="mb-6 rounded-xl border border-slate-600 bg-slate-900/60">
+      <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between px-4 py-3 text-left">
+        <span className="font-semibold text-slate-200 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-cyan-400" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clipRule="evenodd" /></svg>
+          Pengaturan 9Router
+          <span className={`text-xs px-2 py-0.5 rounded-full ${isReady ? 'bg-emerald-900/60 text-emerald-300' : 'bg-amber-900/60 text-amber-300'}`}>
+            {isReady ? 'Siap' : 'Belum lengkap'}
+          </span>
+        </span>
+        <span className="text-slate-400 text-sm">{open ? 'Tutup' : 'Buka'}</span>
+      </button>
+
+      {open && (
+        <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="md:col-span-2">
+            <label htmlFor="nr-key" className="block text-sm font-medium text-slate-300 mb-1">API Key 9Router</label>
+            <div className="flex gap-2">
+              <input id="nr-key" type={showKey ? 'text' : 'password'} value={settings.apiKey} onChange={e => set({ apiKey: e.target.value })}
+                placeholder="Tempel API key 9Router di sini" className={inputCls} autoComplete="off" spellCheck={false} />
+              <button onClick={() => setShowKey(!showKey)} className="shrink-0 bg-slate-700 text-slate-300 text-sm px-3 rounded-md hover:bg-slate-600">
+                {showKey ? 'Sembunyikan' : 'Lihat'}
+              </button>
+            </div>
+            <label className="mt-2 flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+              <input type="checkbox" checked={rememberKey} onChange={e => onRememberKeyChange(e.target.checked)} className="h-3.5 w-3.5 rounded border-slate-500 bg-slate-700 text-cyan-600" />
+              Ingat API key di browser ini (localStorage). Matikan jika memakai komputer bersama.
+            </label>
+          </div>
+
+          <div className="md:col-span-2">
+            <label htmlFor="nr-url" className="block text-sm font-medium text-slate-300 mb-1">Endpoint</label>
+            <input id="nr-url" value={settings.baseUrl} onChange={e => set({ baseUrl: e.target.value })} className={inputCls} spellCheck={false} />
+          </div>
+
+          <ModelField id="nr-text" label="Model teks (cerita & prompt)" value={settings.textModel} options={chatModels}
+            onValue={v => set({ textModel: v })} hint="Klik 'Muat model' atau ketik id model" />
+          <ModelField id="nr-image" label="Model gambar (keyframe)" value={settings.imageModel} options={imageModels}
+            onValue={v => set({ imageModel: v })} hint="Model yang mendukung gambar referensi" />
+
+          <div>
+            <label htmlFor="nr-size" className="block text-sm font-medium text-slate-300 mb-1">Ukuran gambar</label>
+            <select id="nr-size" value={settings.imageSize} onChange={e => set({ imageSize: e.target.value })} className={inputCls}>
+              <option value="auto">Otomatis (ikut rasio foto karakter 1)</option>
+              <option value="1024x1536">1024x1536 (potret)</option>
+              <option value="1024x1792">1024x1792 (potret tinggi)</option>
+              <option value="1024x1024">1024x1024 (persegi)</option>
+              <option value="1536x1024">1536x1024 (lanskap)</option>
+              <option value="1792x1024">1792x1024 (lanskap lebar)</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="nr-conc" className="block text-sm font-medium text-slate-300 mb-1">Gambar dibuat bersamaan</label>
+            <input id="nr-conc" type="number" min={1} max={6} value={settings.concurrency}
+              onChange={e => set({ concurrency: Math.max(1, Math.min(6, Number(e.target.value) || 1)) })} className={inputCls} />
+          </div>
+
+          <div className="md:col-span-2 flex flex-wrap gap-2">
+            <button onClick={handleLoadModels} disabled={busy || !settings.apiKey}
+              className="bg-cyan-600 text-slate-900 font-semibold text-sm py-2 px-4 rounded-md hover:bg-cyan-500 disabled:opacity-50">
+              {busy ? 'Menghubungkan...' : 'Tes koneksi & muat model'}
+            </button>
+            <button onClick={handleSave} className="bg-purple-600 text-white font-semibold text-sm py-2 px-4 rounded-md hover:bg-purple-500">Simpan</button>
+            <button onClick={handleClear} className="bg-slate-700 text-slate-300 font-semibold text-sm py-2 px-4 rounded-md hover:bg-red-700 hover:text-white">Hapus dari browser</button>
+          </div>
+          {status && (
+            <p className={`md:col-span-2 text-sm ${status.ok ? 'text-emerald-300' : 'text-red-300'}`}>{status.msg}</p>
+          )}
+          <p className="md:col-span-2 text-xs text-slate-500">
+            API key hanya dikirim ke endpoint di atas, langsung dari browser Anda. Tidak ada server lain di antaranya.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default SettingsPanel;
