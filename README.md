@@ -4,7 +4,7 @@ Studio React dari kode asal, dijalankan melalui Astro/EmDash pada Workers dengan
 
 ## Status implementasi
 
-Situs dan CMS sudah aktif pada domain tersebut. Kedua akun admin terverifikasi role 50, akses anonim ditolak. API key 9Router masih perlu diisi pada form pengaturan sebelum pengujian generasi nyata. Token MCP dan pemasangan klien menunggu persetujuan scope.
+Situs dan CMS sudah aktif pada domain tersebut. Kedua akun admin terverifikasi role 50, akses anonim ditolak. API key 9Router sudah tersimpan di server; generasi nyata masih perlu diuji. Tiga token MCP sudah dibuat setelah persetujuan scope, Codex sudah dikonfigurasi, dan Claude Code melaporkan Connected. Berkas impor Muse tersedia lokal.
 
 Login memakai dialog email/password bawaan browser (HTTP Basic lewat HTTPS). Kedua email yang diizinkan: `restupambudi1991@gmail.com` dan `arenkabiz.id@gmail.com`. Password tidak disimpan di repositori; hash PBKDF2 ada di secret `ADMIN_PASSWORD_HASH`. EmDash membuat user dengan role 50 ketika pertama kali autentikasi melalui adapter eksternal.
 

@@ -21,7 +21,7 @@ const scopes = ['content:read', 'content:write', 'media:read', 'media:write', 's
 for (const client of ['codex', 'claude', 'muse']) {
   if (!tokens[client]) {
     const response = await fetch(`${origin}/_emdash/api/admin/api-tokens`, {
-      method: 'POST', headers: { Authorization: auth(accounts[0]), Origin: origin, 'Content-Type': 'application/json' },
+      method: 'POST', headers: { Authorization: auth(accounts[0]), Origin: origin, 'X-EmDash-Request': '1', 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: `Story Weaver ${client}`, scopes }),
     });
     const result = await response.json();
@@ -35,7 +35,10 @@ for (const client of ['codex', 'claude', 'muse']) {
     body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list', params: {} }),
   });
   assert.equal(response.status, 200);
-  const result = await response.json();
-  assert(Array.isArray(result.result?.tools), JSON.stringify(result.error));
+  const body = await response.text();
+  const result = response.headers.get('content-type')?.includes('text/event-stream')
+    ? body.split(/\r?\n/).filter(line => line.startsWith('data:')).map(line => JSON.parse(line.slice(5).trim())).find(message => message.id === 1)
+    : JSON.parse(body);
+  assert(Array.isArray(result?.result?.tools), JSON.stringify(result?.error));
   console.log(`MCP ${client}: ${result.result.tools.length} tools tersedia`);
 }

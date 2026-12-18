@@ -2,15 +2,15 @@
 
 Gunakan endpoint bawaan EmDash `https://storyweaver.arenka.biz.id/_emdash/api/mcp`, transport Streamable HTTP.
 
-Endpoint sudah dideploy. Belum ada token baru yang dibuat. Pembuatan token dengan scope tulis memerlukan persetujuan eksplisit pemilik setelah peninjauan otomatis menolak izin yang belum terperinci.
+Endpoint sudah dideploy. Pemilik menyetujui pembuatan token pada 18 Desember 2026 setelah rincian penerima dan scope dijelaskan. Tiga token berbeda sudah dibuat dan diuji; masing-masing berhasil membaca daftar 78 tool MCP.
 
-Usulan penerima: Codex lokal, Claude lokal, dan Muse AI milik pemilik. Masing-masing mendapat token berbeda, disimpan di `.secrets/mcp.json` yang diabaikan Git. Usulan scope tersedia dalam `scripts/provision-mcp.mjs`: konten, media, schema, dan pengaturan (baca/tulis). Skrip belum dijalankan. Jika pemilik memilih akses baca saja, ubah scope sebelum menjalankannya.
+Penerima: Codex lokal, Claude Code lokal, dan Muse AI milik pemilik. Masing-masing mendapat token berbeda, disimpan di `.secrets/mcp.json` yang diabaikan Git. Scope: `content:read`, `content:write`, `media:read`, `media:write`, `schema:read`, `schema:write`, `settings:read`, `settings:manage`. Token dapat dicabut melalui admin EmDash. Skrip `scripts/provision-mcp.mjs` menyimpan token sebelum menguji koneksi dan menggunakan kembali token lokal pada pengulangan.
 
 Buat personal access token melalui admin EmDash setelah deployment dan login. Pisahkan token tiap klien agar dapat dicabut sendiri. Jangan commit token. Pilih scope sesuai tugas, misalnya content:read, content:write, media:read, media:write, schema:read. Scope admin hanya untuk pengelolaan penuh yang diperlukan.
 
-- Codex: salin `codex.example.toml` ke konfigurasi MCP klien dan isi environment `STORYWEAVER_MCP_TOKEN`.
-- Claude: gunakan URL remote MCP tersebut atau contoh JSON untuk klien yang menerima HTTP dan header bearer. Dukungan ekspansi environment bergantung pada klien; isi melalui penyimpanan secret klien.
-- Muse AI: masukkan URL dan bearer token yang sama jika versi Muse yang digunakan mendukung Streamable HTTP MCP. Integrasi belum diuji karena produk/versi Muse belum ditentukan.
+- Codex: sudah terdaftar pada `C:/Users/Meta/.codex/config.toml`. Token berada pada environment pengguna Windows `STORYWEAVER_MCP_TOKEN`. Buka ulang aplikasi Codex agar environment baru terbaca. CLI memverifikasi server enabled dengan transport Streamable HTTP.
+- Claude Code: sudah terpasang pada konfigurasi pengguna `C:/Users/Meta/.claude.json` sebagai server HTTP dengan token Claude. Pemeriksaan `claude mcp list` menghasilkan Connected. Konfigurasi Claude Desktop tidak diubah.
+- Muse AI: berkas siap impor tersedia pada `.secrets/muse-mcp.json`. Token Muse sudah berhasil mengakses endpoint, tetapi pemasangan ke klien Muse belum diverifikasi karena produk/versi Muse belum ditentukan.
 
 MCP ini mengelola konten, schema, media dan pengaturan CMS. Generasi gambar 9Router masih melalui aplikasi, bukan tool MCP khusus.
 

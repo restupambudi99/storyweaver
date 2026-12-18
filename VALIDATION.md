@@ -67,6 +67,12 @@ Tidak ada gambar pihak ketiga, foto bundel atau aset generatif baru yang dipakai
 
 ## Tertunda
 
-- API key 9Router: perlu input pemilik pada form studio. Nama secret AI_API_KEY ditemukan pada Worker lama arenka-writer; nilainya tidak dapat dibaca kembali dan provider-nya belum dibuktikan.
-- Token MCP: belum dibuat karena peninjauan otomatis meminta persetujuan penerima dan scope tulis yang spesifik. Contoh konfigurasi dan skrip provisioning tersedia untuk ditinjau.
+- API key 9Router sudah diisi pemilik dan terdeteksi tersedia pada server. Pengujian generasi nyata belum dilakukan.
+- Token MCP sudah disetujui pemilik, dibuat terpisah untuk Codex/Claude/Muse, dan diuji membaca 78 tool per token. Konfigurasi Codex enabled, Claude Code Connected. Token dan berkas impor Muse hanya disimpan lokal dalam lokasi yang diabaikan Git.
 - Muse: konfigurasi klien aktual memerlukan dukungan Streamable HTTP pada produk/versi yang digunakan.
+
+## Perbaikan koneksi 9Router
+
+Tanggal kompatibilitas Worker 2026-12-18 memerlukan flag `fetch_redirect_error` agar `redirect: 'error'` diterima runtime. Flag tersebut ditambahkan untuk mempertahankan penolakan redirect yang dapat membawa kredensial ke host lain. Referensi: https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch.
+
+Sesudah deploy, `/api/router/models` dan `/api/router/models/image` sama-sama merespons 200: 53 model teks dan 9 model gambar. Tombol Tes koneksi & muat model pada browser juga menampilkan jumlah tersebut, status berubah menjadi Siap, dan pilihan model berhasil disimpan. Belum ada permintaan generasi nyata yang dikirim.
