@@ -15,10 +15,10 @@ export const ALL: APIRoute = async ({ request, params }) => {
     if (base.protocol !== 'https:') throw new Error('Endpoint harus HTTPS');
     const response = await fetch(`${base.href.replace(/\/$/, '')}/${params.path}`, {
       method: request.method, body,
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: request.headers.get('Accept') || 'application/json' },
       redirect: 'error', signal: AbortSignal.timeout(180000),
     });
-    return new Response(response.body, { status: response.status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    return new Response(response.body, { status: response.status, headers: { 'Content-Type': response.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
   } catch {
     return Response.json({ message: '9Router tidak dapat dihubungi. Coba kembali.' }, { status: 502 });
   }

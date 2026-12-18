@@ -76,3 +76,19 @@ Tidak ada gambar pihak ketiga, foto bundel atau aset generatif baru yang dipakai
 Tanggal kompatibilitas Worker 2026-12-18 memerlukan flag `fetch_redirect_error` agar `redirect: 'error'` diterima runtime. Flag tersebut ditambahkan untuk mempertahankan penolakan redirect yang dapat membawa kredensial ke host lain. Referensi: https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch.
 
 Sesudah deploy, `/api/router/models` dan `/api/router/models/image` sama-sama merespons 200: 53 model teks dan 9 model gambar. Tombol Tes koneksi & muat model pada browser juga menampilkan jumlah tersebut, status berubah menjadi Siap, dan pilihan model berhasil disimpan. Belum ada permintaan generasi nyata yang dikirim.
+
+## Perbaikan generasi GPT, 18 Desember 2026
+
+- Model bawaan: cx/gpt-6-luna untuk teks, cx/gpt-image-2.5-flare untuk gambar. Preferensi lama non-GPT dimigrasikan otomatis. Model terverifikasi tersedia pada akun 9Router pengguna.
+- GPT Image memakai size:auto agar adapter 9Router memilih edit native, bukan transport Responses lama yang dipilih untuk ukuran eksplisit. Setiap foto hanya dikirim sekali pada images[].
+- Accept:text/event-stream diteruskan dari browser sampai 9Router; proxy mempertahankan Content-Type respons. Klien membaca event done/error dan tetap menerima JSON untuk kompatibilitas.
+- Pakaian, wajah, ekspresi, tubuh, pencahayaan, warna, aksesori dan latar dikunci pada aturan prompt. Instruksi lama untuk menciptakan pakaian baru dihapus. Foto contact sheet diperlakukan sebagai satu orang dari beberapa sudut.
+- Tidak ada jaminan wajah atau piksel identik dari model generatif. UI menyatakan perlunya memeriksa hasil. Belum ada pengujian kemiripan wajah pada foto pemilik.
+- Setiap hasil langsung dikirim ke galeri setelah selesai, tanpa menunggu seluruh batch; kontrol edit ditahan sampai batch selesai. Kegagalan semua gambar tetap mengembalikan konteks sehingga adegan dapat dicoba ulang.
+- Pemuatan model mengirim dua permintaan, sebelumnya empat. Tidak menambah retry otomatis yang berpotensi mengulang biaya/quota gambar.
+- Enam tes berhasil, TypeScript dan build produksi berhasil. Tes mencakup aturan referensi meski flag lama false, ukuran auto, tidak ada referensi duplikat, SSE sukses/error, hasil parsial dan konteks kegagalan.
+- Uji produksi nyata: satu referensi PNG putih buatan tes, model cx/gpt-image-2.5-flare, size:auto dan quality:medium; respons HTTP 200 text/event-stream dengan satu gambar dalam 21 detik. Tidak mengirim foto pribadi pengguna. Angka ini satu observasi, bukan jaminan kecepatan batch atau foto lain.
+- Klik UI produksi: tes koneksi berhasil (53 teks/9 gambar), model GPT bawaan benar, ukuran native terpilih, aturan referensi tampil tanpa checkbox yang bisa mematikannya, dan Simpan menampilkan konfirmasi.
+- Lint taste: 0 FAIL; satu WARN animasi indikator proses yang disengaja. Pemeriksaan end-to-end untuk foto wajah pengguna, salin/unduh hasil melalui UI, dan Delivery Gate penuh masih belum dituntaskan.
+
+Referensi adapter yang diperiksa: https://github.com/decolua/9router/blob/master/open-sse/handlers/imageProviders/codex.js.

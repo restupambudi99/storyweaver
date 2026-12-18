@@ -43,7 +43,7 @@ const App: React.FC = () => {
     { name: '', image: null },
   ]);
   const [numberOfImages, setNumberOfImages] = useState<number>(5);
-  const [useReferenceOutfit, setUseReferenceOutfit] = useState<boolean>(false);
+  const [useReferenceOutfit, setUseReferenceOutfit] = useState<boolean>(true);
   const [dialogLanguage, setDialogLanguage] = useState<'indonesian' | 'english'>('indonesian');
   const [generatedAssets, setGeneratedAssets] = useState<GeneratedAsset[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -141,7 +141,11 @@ const App: React.FC = () => {
       }));
 
       const storyContent = useOwnStory ? customStory : mainIdea;
-      const { assets, storySetting, characterOutfits } = await generateVideoAssets(settings, storyContent, useOwnStory, characterDataForApi, numberOfImages, useReferenceOutfit, dialogLanguage, setLoadingMessage);
+      const partialAssets: GeneratedAsset[] = [];
+      const { assets, storySetting, characterOutfits } = await generateVideoAssets(settings, storyContent, useOwnStory, characterDataForApi, numberOfImages, true, dialogLanguage, setLoadingMessage, (asset, index) => {
+        partialAssets[index] = asset;
+        setGeneratedAssets(partialAssets.filter(Boolean));
+      });
       const failed = assets.filter(a => !a.imageUrl).length;
       if (failed > 0) setError(`${failed} gambar gagal dibuat. Klik "Edit Adegan" lalu "Simpan & Buat Ulang" pada kartu yang gagal untuk mencoba lagi.`);
       
@@ -243,13 +247,13 @@ const App: React.FC = () => {
 
           {isLoading && <LoadingIndicator message={loadingMessage} />}
           
-          {!isLoading && generatedAssets.length > 0 && (
+          {generatedAssets.length > 0 && (
             <div className="mt-10">
               <ImageGallery 
                 assets={generatedAssets} 
                 editingIndex={editingIndex}
                 onSetEditingIndex={setEditingIndex}
-                regeneratingIndex={regeneratingIndex}
+                regeneratingIndex={isLoading ? -1 : regeneratingIndex}
                 onRegenerate={handleRegenerate}
               />
             </div>

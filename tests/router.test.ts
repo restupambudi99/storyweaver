@@ -12,7 +12,7 @@ test('storyboard, keyframe, dan regenerasi melalui proxy tanpa membawa API key',
     return Response.json({ data: [{ b64_json: 'test-image' }] });
   };
   try {
-    const settings = { ...DEFAULT_SETTINGS, apiKey: 'do-not-send', textModel: 'test-text', imageModel: 'test-image' };
+    const settings = { ...DEFAULT_SETTINGS, apiKey: 'do-not-send' };
     const characters = [{ name: 'Test character', base64Data: 'test-reference', mimeType: 'image/png' }];
     const result = await generateVideoAssets(settings, 'Test story', false, characters, 1, true, 'indonesian');
     assert.equal(result.assets[0].imageUrl, 'data:image/png;base64,test-image');

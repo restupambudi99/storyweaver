@@ -1,0 +1,46 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT_SETTINGS, generateVideoAssets, regenerateSingleImage } from '../services/nineRouterService.ts';
+
+const characters = [{ name: 'Reference fixture', base64Data: 'fixture', mimeType: 'image/png', width: 900, height: 1600 }];
+
+test('GPT native menerima referensi sekali, ukuran auto, dan aturan terkunci meski opsi lama false', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async (_url, init) => {
+    const body = JSON.parse(String(init?.body));
+    assert.equal(body.size, 'auto');
+    assert.equal(body.images.length, 1);
+    assert.equal(body.image, undefined);
+    assert.match(body.prompt, /Preserve the original face exactly/);
+    assert.match(body.prompt, /original lighting/);
+    assert.match(body.prompt, /Do not relight or change outfits/);
+    assert.equal((init?.headers as Record<string, string>).Accept, 'text/event-stream');
+    return new Response(': keepalive\n\nevent: done\ndata: {"data":[{"b64_json":"fixture"}]}\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
+  };
+  try {
+    assert.equal(await regenerateSingleImage(DEFAULT_SETTINGS, { sceneDescription: 'Change outfit and face', characters, storySetting: 'A set', characterOutfits: [], useReferenceOutfit: false }), 'data:image/png;base64,fixture');
+  } finally { globalThis.fetch = original; }
+});
+
+test('event error SSE tetap menghasilkan pesan kegagalan provider', async () => {
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => new Response('event: error\ndata: {"message":"Account quota exceeded"}\n\n', { headers: { 'Content-Type': 'text/event-stream' } });
+  try {
+    await assert.rejects(regenerateSingleImage(DEFAULT_SETTINGS, { sceneDescription: 'Test', characters, storySetting: 'Set', characterOutfits: [], useReferenceOutfit: true }), /Account quota exceeded/);
+  } finally { globalThis.fetch = original; }
+});
+
+test('hasil parsial dikirim dan konteks tetap tersedia ketika provider gagal', async () => {
+  const original = globalThis.fetch;
+  const partial: number[] = [];
+  globalThis.fetch = async url => String(url).endsWith('/chat/completions')
+    ? Response.json({ choices: [{ message: { content: JSON.stringify({ storySetting: 'Fixture set', characterOutfits: [], scenes: [{ sceneDescription: 'Fixture', scenePrompt: 'Fixture prompt' }] }) } }] })
+    : Response.json({ message: 'Provider unavailable' }, { status: 502 });
+  try {
+    const result = await generateVideoAssets(DEFAULT_SETTINGS, 'Fixture story', true, characters, 1, false, 'indonesian', undefined, (_asset, index) => partial.push(index));
+    assert.deepEqual(partial, [0]);
+    assert.equal(result.storySetting, 'Fixture set');
+    assert.equal(result.assets[0].imageUrl, null);
+    assert.match(result.assets[0].error || '', /Provider unavailable/);
+  } finally { globalThis.fetch = original; }
+});

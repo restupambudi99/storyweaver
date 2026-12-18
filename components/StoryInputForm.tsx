@@ -221,19 +221,7 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
                 </select>
             </div>
         </div>
-         <div className="flex items-center mt-2">
-            <input
-                id="useReferenceOutfit"
-                type="checkbox"
-                checked={useReferenceOutfit}
-                onChange={(e) => onUseReferenceOutfitChange(e.target.checked)}
-                className="h-4 w-4 rounded border-slate-500 bg-slate-700 text-cyan-600 focus:ring-cyan-500 cursor-pointer"
-                disabled={isLoading}
-            />
-            <label htmlFor="useReferenceOutfit" className="ml-2 block text-sm text-slate-300 cursor-pointer">
-                Pakai pakaian dari gambar referensi
-            </label>
-        </div>
+        <p className="mt-3 text-sm text-slate-300">Aturan referensi terkunci: jangan ubah wajah, pakaian, pencahayaan, atau latar foto. Periksa hasil karena model generatif masih dapat mengubah detail.</p>
          <button
           onClick={onSubmit}
           disabled={isButtonDisabled}

@@ -14,7 +14,7 @@ const ModelField = ({ label, value, options, onValue, id, hint }: { label: strin
   <div>
     <label htmlFor={id} className="block text-sm font-medium text-slate-300 mb-1">{label}</label>
     <input id={id} list={`${id}-list`} value={value} onChange={e => onValue(e.target.value)} placeholder={hint} className={inputCls} autoComplete="off" />
-    <datalist id={`${id}-list`}>{options.map(m => <option key={m} value={m} />)}</datalist>
+    <datalist id={`${id}-list`}>{options.filter(m => /^cx\/gpt-/.test(m)).map(m => <option key={m} value={m} />)}</datalist>
   </div>
 );
 
@@ -44,14 +44,13 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
   const handleLoadModels = async () => {
     setBusy(true); setStatus(null);
     try {
-      const msg = await testConnection(settings);
       const [c, i] = await Promise.all([listModels(settings, 'chat'), listModels(settings, 'image').catch(() => [] as string[])]);
       setChatModels(c); setImageModels(i);
       const patch: Partial<NineRouterSettings> = {};
-      if (!settings.textModel && c[0]) patch.textModel = c[0];
-      if (!settings.imageModel && i[0]) patch.imageModel = i[0];
+      if (!c.includes(settings.textModel)) patch.textModel = c.includes(DEFAULT_SETTINGS.textModel) ? DEFAULT_SETTINGS.textModel : c.find(m => /^cx\/gpt-/.test(m)) || '';
+      if (!i.includes(settings.imageModel)) patch.imageModel = i.includes(DEFAULT_SETTINGS.imageModel) ? DEFAULT_SETTINGS.imageModel : i.find(m => /^cx\/gpt-/.test(m)) || '';
       if (Object.keys(patch).length) set(patch);
-      setStatus({ ok: true, msg });
+      setStatus({ ok: true, msg: `Terhubung. ${c.length} model teks, ${i.length} model gambar tersedia.` });
     } catch (e) {
       setStatus({ ok: false, msg: (e as Error).message });
     } finally { setBusy(false); }
@@ -121,8 +120,8 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
 
           <div>
             <label htmlFor="nr-size" className="block text-sm font-medium text-slate-300 mb-1">Ukuran gambar</label>
-            <select id="nr-size" value={settings.imageSize} onChange={e => set({ imageSize: e.target.value })} className={inputCls}>
-              <option value="auto">Otomatis (ikut rasio foto karakter 1)</option>
+            <select id="nr-size" value={/^cx\/gpt-/.test(settings.imageModel) ? 'auto' : settings.imageSize} disabled={/^cx\/gpt-/.test(settings.imageModel)} onChange={e => set({ imageSize: e.target.value })} className={inputCls}>
+              <option value="auto">Otomatis (ukuran native GPT)</option>
               <option value="1024x1536">1024x1536 (potret)</option>
               <option value="1024x1792">1024x1792 (potret tinggi)</option>
               <option value="1024x1024">1024x1024 (persegi)</option>
