@@ -23,6 +23,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
   const [serverKeyConfigured, setServerKeyConfigured] = useState<boolean | null>(null);
   const isReady = !!(settings.textModel && settings.imageModel && serverKeyConfigured);
   const [open, setOpen] = useState(!isReady);
+  const [replaceKey, setReplaceKey] = useState(false);
   const [showKey, setShowKey] = useState(false);
   const [chatModels, setChatModels] = useState<string[]>([]);
   const [imageModels, setImageModels] = useState<string[]>([]);
@@ -34,7 +35,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
     fetch('/api/settings').then(async response => {
       if (!response.ok) throw new Error('Status API key server gagal dibaca.');
       const result = await response.json() as { configured: boolean };
-      if (active) setServerKeyConfigured(result.configured);
+      if (active) { setServerKeyConfigured(result.configured); setOpen(!result.configured); }
     }).catch(error => { if (active) setStatus({ ok: false, msg: error.message }); });
     return () => { active = false; };
   }, []);
@@ -66,6 +67,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
           throw new Error(result.message || 'API key gagal disimpan.');
         }
         setServerKeyConfigured(true);
+        setReplaceKey(false);
       }
       saveSettings(settings, false);
       set({ apiKey: '' });
@@ -96,7 +98,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
 
       {open && (
         <div className="px-4 pb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="md:col-span-2">
+          {serverKeyConfigured && !replaceKey ? <div className="md:col-span-2 text-sm text-emerald-300"><p>API key tersimpan di server dan otomatis dipakai setelah login. Tidak perlu mengisinya lagi, termasuk dari perangkat lain.</p><button type="button" onClick={() => setReplaceKey(true)} className="mt-2 min-h-[44px] text-cyan-300 underline">Ganti API key</button></div> : <div className="md:col-span-2">
             <label htmlFor="nr-key" className="block text-sm font-medium text-slate-300 mb-1">API Key 9Router</label>
             <div className="flex gap-2">
               <input id="nr-key" type={showKey ? 'text' : 'password'} value={settings.apiKey} onChange={e => set({ apiKey: e.target.value })}
@@ -106,7 +108,7 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
               </button>
             </div>
             <p className="mt-2 text-sm text-slate-300">{serverKeyConfigured === null ? 'Memeriksa API key server...' : serverKeyConfigured ? 'Key server tersedia. Kosongkan kolom ini untuk tetap memakainya.' : 'Key server belum diisi. Masukkan API key lalu klik Simpan sebelum memuat model.'}</p>
-          </div>
+          </div>}
 
           <div className="md:col-span-2">
             <label htmlFor="nr-url" className="block text-sm font-medium text-slate-300 mb-1">Endpoint</label>
