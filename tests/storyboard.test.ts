@@ -37,6 +37,11 @@ test('Flow export prioritizes authentic face detail and bounded motion over scen
     assert.match(prompt, /separate prepared keyframe/);
     assert.match(prompt, /not lip-syncing the off-screen narration/);
     assert.match(prompt, /Saya tetap membaca\./);
+    assert.match(prompt, /ANATOMICAL IDENTITY LOCK/);
+    assert.match(prompt, /nose bridge, nostrils and nose tip/);
+    assert.match(prompt, /ears, lips, mouth shape, teeth/);
+    assert.match(prompt, /height and body proportions/);
+    assert.match(prompt, /Lip-sync may move the original lips and jaw naturally/);
     assert.match(prompt, /WARDROBE COLOR LOCK/);
     assert.match(prompt, /black shirt stays black, not blue/);
     assert.match(prompt, /underlying color remains unchanged/);
