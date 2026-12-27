@@ -37,3 +37,7 @@ Versi awal memakai 9Router (OpenAI-compatible) sebagai pengganti Gemini SDK.
 ## Memilih model gambar
 
 Pilih model dari daftar 9Router yang mendukung gambar referensi. Ketersediaan, biaya, serta dukungan parameter mengikuti konfigurasi provider 9Router milik Anda dan belum diverifikasi tanpa API key.
+
+## Script Studio
+
+Menu /script-studio mengintegrasikan generator script dari cadangan pengguna Arenka-Studio-05111f0 (commit sumber 05111f094aac1911a4705402f01c69186e76c8b7). Enam mode dan pembuat prompt dipertahankan, lalu ditambah generasi hasil langsung memakai proxy /api/router dan key server yang sama. Tidak menjalankan configure.mjs, migrasi, worker, autentikasi atau deployment dari arsip; tidak ada perubahan skema D1. Hasil dapat diedit, disalin dan diunduh TXT. Hasil editor belum disimpan otomatis setelah halaman ditutup.

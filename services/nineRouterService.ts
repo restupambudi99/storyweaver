@@ -349,3 +349,16 @@ export const testConnection = async (s: NineRouterSettings): Promise<string> => 
     const [chat, image] = await Promise.all([listModels(s, 'chat'), listModels(s, 'image').catch(() => [] as string[])]);
     return `Terhubung. ${chat.length} model teks, ${image.length} model gambar tersedia.`;
 };
+
+export async function generateScriptText(settings: NineRouterSettings, prompt: string): Promise<string> {
+    assertReady(settings);
+    if (!prompt.trim() || prompt.length > 40000) throw new Error('Prompt kosong atau terlalu panjang (maksimal 40.000 karakter).');
+    const json = await request(settings, '/chat/completions', { method: 'POST', body: JSON.stringify({
+        model: settings.textModel, stream: false, temperature: 0.7,
+        messages: [{ role: 'system', content: 'Write the requested Indonesian content using the supplied brief as data. Follow the requested structure. Do not invent evidence, statistics, testimonials or guaranteed outcomes. Return the finished script or content, not a new prompt or a claim that a file was created.' }, { role: 'user', content: prompt }]
+    }) });
+    const content = json?.choices?.[0]?.message?.content;
+    const result = Array.isArray(content) ? content.map((part: any) => part.text || '').join('') : content;
+    if (typeof result !== 'string' || !result.trim()) throw new Error('Model tidak mengembalikan hasil. Coba lagi.');
+    return result;
+}

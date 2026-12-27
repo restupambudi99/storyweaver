@@ -217,6 +217,7 @@ const App: React.FC = () => {
           <div className="bg-slate-800 p-6 sm:p-8 rounded-2xl border border-slate-700">
             <SettingsPanel settings={settings} onChange={setSettings} rememberKey={rememberKey} onRememberKeyChange={setRememberKey} />
             <nav aria-label="Integrasi dan dokumentasi" className="mb-6 flex flex-wrap gap-3">
+              <a href="/script-studio" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">Script Studio</a>
               <a href="/mcp" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">MCP</a>
               <a href="/documentations" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">Documentations</a>
             </nav>
