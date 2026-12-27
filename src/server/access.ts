@@ -1,10 +1,11 @@
+import { creativeMcp } from './creative-mcp';
 import { defineMiddleware } from 'astro:middleware';
 import { env } from 'cloudflare:workers';
 import { authenticate } from './auth';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const path = context.url.pathname;
-  if (path === '/_emdash/api/mcp' && context.request.headers.get('Authorization')?.startsWith('Bearer ')) return next();
+  if (path === '/_emdash/api/mcp' && context.request.headers.get('Authorization')?.startsWith('Bearer ')) return creativeMcp(context, next);
   if (!['GET', 'HEAD', 'OPTIONS'].includes(context.request.method) && context.request.headers.get('Origin') !== context.url.origin) {
     return new Response('Origin ditolak', { status: 403 });
   }

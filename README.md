@@ -24,7 +24,7 @@ Upayakan kuota gratis Workers, D1, R2, dan KV; penggunaan di atas batas serta mo
 
 ## MCP
 
-Endpoint `/_emdash/api/mcp` menggunakan implementasi resmi EmDash, autentikasi bearer token terpisah dari password browser. Contoh Codex, Claude, dan keterangan kompatibilitas Muse ada di [mcp/README.md](mcp/README.md). Belum ada tool MCP khusus untuk menjalankan generasi gambar.
+Endpoint `/_emdash/api/mcp` menggunakan implementasi resmi EmDash, autentikasi bearer token terpisah dari password browser. Contoh Codex, Claude, dan keterangan kompatibilitas Muse ada di [mcp/README.md](mcp/README.md). Tool kreatif tersedia: storyweaver_storyboard, storyweaver_generate_image dan storyweaver_flow_prompt; lihat /documentations untuk scope dan alur handoff.
 
 ## Catatan kode asal
 

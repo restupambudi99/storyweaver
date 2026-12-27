@@ -12,6 +12,10 @@ Buat personal access token melalui admin EmDash setelah deployment dan login. Pi
 - Claude Code: sudah terpasang pada konfigurasi pengguna `C:/Users/Meta/.claude.json` sebagai server HTTP dengan token Claude. Pemeriksaan `claude mcp list` menghasilkan Connected. Konfigurasi Claude Desktop tidak diubah.
 - Muse AI: berkas siap impor tersedia pada `.secrets/muse-mcp.json`. Token Muse sudah berhasil mengakses endpoint, tetapi pemasangan ke klien Muse belum diverifikasi karena produk/versi Muse belum ditentukan.
 
-MCP ini mengelola konten, schema, media dan pengaturan CMS. Generasi gambar 9Router masih melalui aplikasi, bukan tool MCP khusus.
+MCP ini mengelola konten, schema, media dan pengaturan CMS. Generasi gambar dan storyboard kini juga tersedia melalui tool kreatif di bawah.
 
 Referensi: https://docs.emdashcms.com/reference/mcp-server/
+
+## Tool kreatif
+
+Endpoint yang sama kini menyediakan storyweaver_storyboard (content:write), storyweaver_generate_image (media:write), dan storyweaver_flow_prompt (content:read). Gunakan tools/list untuk schema parameter. Gambar menerima references berisi name, mimeType dan base64Data (tanpa awalan data URL), maksimal request 12 MB. Hasil imageUrl berupa data URL dan belum disimpan; unggah lewat media CMS lalu teruskan ID aset untuk handoff. Video Flow tetap menggunakan browser. Kuota model berlaku. Uji live: node scripts/test-creative-mcp.mjs (memakai token lokal dan kuota satu storyboard).

@@ -4,6 +4,7 @@ import { splitNarration, attachTimeline, sceneAudioModes, type SpeechPattern, ty
 // Gambar: POST {baseUrl}/images/generations, referensi pada images[] tanpa duplikasi.
 
 export interface NineRouterSettings {
+    transport?: typeof fetch;
     baseUrl: string;
     apiKey: string;
     textModel: string;
@@ -60,7 +61,7 @@ const assertReady = (s: NineRouterSettings, needImage = false) => {
 const request = async (s: NineRouterSettings, path: string, init: RequestInit = {}) => {
     let res: Response;
     try {
-        res = await fetch(`${trimBase(s.baseUrl)}${path}`, {
+        res = await (s.transport || fetch)(`${trimBase(s.baseUrl)}${path}`, {
             ...init,
             headers: {
                 ...(init.body ? { 'Content-Type': 'application/json' } : {}),
@@ -178,7 +179,7 @@ const chatJson = async (s: NineRouterSettings, prompt: string): Promise<any> => 
     }
 };
 
-const generateScenePrompts = async (
+export const generateScenePrompts = async (
     s: NineRouterSettings, storyContent: string, isCustomStory: boolean, numberOfImages: number,
     characterNames: string[], useReferenceOutfit: boolean, dialogLanguage: 'indonesian' | 'english', speechPattern: SpeechPattern
 ): Promise<SceneGenerationResult> => {
