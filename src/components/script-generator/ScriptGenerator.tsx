@@ -1,5 +1,6 @@
 import { generateScriptText, loadSettings } from '../../../services/nineRouterService';
-import { useState } from 'react';
+import type { ScriptDraft } from '../../../services/scriptDraft';
+import { useState, useEffect, useRef } from 'react';
 import { createPrompt, defaultValues, generators, type Field } from './config.ts';
 import './script-generator.css';
 
@@ -24,10 +25,24 @@ export default function ScriptGenerator(){
  const [view,setView]=useState<'prompt'|'result'>('prompt');
  const [dark,setDark]=useState(true);
  const [notice,setNotice]=useState('');
+ const [ready,setReady]=useState(false);
+ const [saveStatus,setSaveStatus]=useState('Memuat draft akun...');
+ const revision=useRef(0), saved=useRef(''), blocked=useRef(false), queue=useRef<Promise<void>>(Promise.resolve());
+ const snapshot=JSON.stringify({values,prompt,result,view});
+ const current=useRef({mode:active,snapshot});current.current={mode:active,snapshot};
+ useEffect(()=>{let alive=true;setReady(false);blocked.current=false;setSaveStatus('Memuat draft akun...');
+  fetch(`/api/script-studio/draft?mode=${active}`).then(async response=>{if(!response.ok)throw new Error('Draft akun gagal dimuat. Muat ulang untuk mencoba lagi.');return response.json() as Promise<{revision:number;draft:ScriptDraft|null}>;}).then(data=>{if(!alive)return;revision.current=data.revision;const draft=data.draft||{values:defaultValues(generators[active]),prompt:'',result:'',view:'prompt'};saved.current=JSON.stringify(draft);setValues(draft.values);setPrompt(draft.prompt);setResult(draft.result);setView(draft.view);setSaveStatus(data.draft?'Tersimpan di akun':'Belum ada draft tersimpan');setReady(true);}).catch(error=>{if(alive)setSaveStatus(error.message);});return()=>{alive=false;};
+ },[active]);
+ function flushSave(){const {mode,snapshot:body}=current.current;
+  queue.current=queue.current.then(async()=>{if(blocked.current)throw new Error('Autosave dihentikan. Unduh hasil lalu muat ulang.');if(saved.current===body)return;setSaveStatus('Menyimpan...');const response=await fetch('/api/script-studio/draft',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode,revision:revision.current,draft:JSON.parse(body)})});const data=await response.json() as {revision:number;message?:string};if(!response.ok){if(response.status===409)blocked.current=true;throw new Error(data.message||'Autosave gagal.');}revision.current=data.revision;saved.current=body;setSaveStatus('Tersimpan di akun');});
+  const pending=queue.current;queue.current=pending.catch(error=>setSaveStatus(error.message+' Perubahan belum tersimpan.'));return pending;
+ }
+ useEffect(()=>{if(!ready||snapshot===saved.current)return;setSaveStatus('Perubahan belum tersimpan');const timer=setTimeout(()=>{void flushSave().catch(()=>{});},800);return()=>clearTimeout(timer);},[snapshot,ready]);
+ async function sendToWeaver(){if(!result.trim()||busy||!ready)return;setBusy(true);try{await flushSave();const response=await fetch('/api/script-studio/handoff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({script:result})});const data=await response.json() as {url:string;message?:string};if(!response.ok)throw new Error(data.message||'Naskah gagal dikirim.');window.location.assign(data.url);}catch(error){setNotice(error instanceof Error?error.message:'Gagal mengirim naskah.');setBusy(false);}}
  const generator=generators[active];
  const allFields=generator.sections.flatMap(section=>section.fields);
  const shown=view==='result'?result:prompt;
- function switchMode(index:number){if(busy)return;setResult('');setView('prompt');setActive(index);setValues(defaultValues(generators[index]));setPrompt('');setNotice('');}
+ async function switchMode(index:number){if(busy||!ready)return;try{await flushSave();}catch{setNotice('Simpan atau unduh hasil sebelum berpindah mode.');return;}setResult('');setView('prompt');setActive(index);setValues(defaultValues(generators[index]));setPrompt('');setNotice('');}
  function generatePrompt(){
   const missing=allFields.filter(field=>field.required&&!values[field.id]?.trim());
   if(missing.length){setNotice(`Lengkapi kolom wajib: ${missing.map(field=>field.label).join(', ')}.`);document.getElementById(missing[0].id)?.focus();return;}
@@ -56,7 +71,7 @@ export default function ScriptGenerator(){
   <div className="sg-main">
    <header className="sg-header"><h1>{generator.name}</h1><div className="sg-header-actions"><button type="button" onClick={()=>setDark(!dark)} aria-label={dark?'Aktifkan tema terang':'Aktifkan tema gelap'} title="Ganti tema">{dark?'☾':'☀'}</button><a href="/" aria-label="Kembali ke situs" title="Kembali ke situs">↪</a></div></header>
    <div className="sg-workspace">
-    <div className="sg-form-column"><form onSubmit={event=>{event.preventDefault();generatePrompt();}}><fieldset disabled={busy} className="sg-form-fields">
+    <div className="sg-form-column"><form onSubmit={event=>{event.preventDefault();generatePrompt();}}><fieldset disabled={busy||!ready} className="sg-form-fields">
      {generator.sections.map((section,index)=><section className="sg-section" key={section.title}>
       <h2><span>{String(index+1).padStart(2,'0')}</span>{section.title}</h2>
       <div className="sg-fields">{section.fields.map(field=><FieldControl key={field.id} field={field} value={values[field.id]??''} onChange={value=>setValues(prev=>({...prev,[field.id]:value}))}/>)}</div>
@@ -65,8 +80,8 @@ export default function ScriptGenerator(){
     </fieldset></form></div>
     <div className="sg-output-column"><div className="sg-output-card">
       <div className="sg-output-top"><span className="sg-window-dots"><i/><i/><i/></span><span>{view==='result'?'Hasil Script':'Prompt AI'}</span><button type="button" className="sg-copy" disabled={!shown} onClick={copy}>COPY</button></div>
-     <div className={`sg-output-text ${shown?'has-content':''}`} role="region" aria-label="Prompt AI">{view==='result'?<textarea aria-label="Edit hasil script" value={result} onChange={e=>setResult(e.target.value)} spellCheck={false}/>:<pre>{shown||'Isi form untuk membuat prompt, lalu klik Buat Script dengan AI.'}</pre>}</div>
-     <div className="sg-output-footer"><button type="button" disabled={!prompt||busy} onClick={generateContent}>{busy?'Sedang membuat...':'Buat Script dengan AI'}</button><button type="button" disabled={!prompt||busy} onClick={()=>setView('prompt')}>Prompt</button><button type="button" disabled={!result||busy} onClick={()=>setView('result')}>Hasil</button><button type="button" disabled={!shown} onClick={download}>Unduh TXT</button></div>
+     <div className={`sg-output-text ${shown?'has-content':''}`} role="region" aria-label="Prompt AI">{view==='result'?<textarea aria-label="Edit hasil script" value={result} disabled={!ready||busy} onChange={e=>setResult(e.target.value)} spellCheck={false}/>:<pre>{shown||'Isi form untuk membuat prompt, lalu klik Buat Script dengan AI.'}</pre>}</div>
+     <p className="sg-save-status" role="status">{saveStatus}</p><div className="sg-output-footer"><button type="button" disabled={!prompt||busy||!ready} onClick={generateContent}>{busy?'Sedang membuat...':'Buat Script dengan AI'}</button><button type="button" disabled={!prompt||busy||!ready} onClick={()=>setView('prompt')}>Prompt</button><button type="button" disabled={!result||busy} onClick={()=>setView('result')}>Hasil</button><button type="button" disabled={!shown} onClick={download}>Unduh TXT</button><button type="button" disabled={!result.trim()||busy||!ready} onClick={sendToWeaver}>Kirim ke Story Weaver</button></div>
     </div></div>
    </div>
   </div>

@@ -1,6 +1,6 @@
 import type { SpeechPattern } from './services/storyboard';
 import type { VideoAsset } from './services/nineRouterService';
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect, useRef } from 'react';
 import Header from './components/Header';
 import StoryInputForm from './components/StoryInputForm';
 import LoadingIndicator from './components/LoadingIndicator';
@@ -36,6 +36,10 @@ const App: React.FC = () => {
   const [mainIdea, setMainIdea] = useState<string>('');
   const [useOwnStory, setUseOwnStory] = useState<boolean>(true);
   const [customStory, setCustomStory] = useState<string>('');
+  const [incomingScript,setIncomingScript]=useState('');
+  const currentVoiceScript=useRef(customStory);currentVoiceScript.current=customStory;
+  useEffect(()=>{const id=new URLSearchParams(window.location.search).get('scriptHandoff');if(!id)return;let alive=true;fetch('/api/script-studio/handoff?id='+encodeURIComponent(id)).then(async response=>{if(!response.ok)throw new Error('Naskah Script Studio gagal dimuat atau kedaluwarsa.');return response.json() as Promise<{script:string}>;}).then(data=>{if(!alive)return;if(currentVoiceScript.current.trim()){setIncomingScript(data.script);}else{setCustomStory(data.script);setUseOwnStory(true);const url=new URL(window.location.href);url.searchParams.delete('scriptHandoff');window.history.replaceState(null,'',url);}}).catch(error=>{if(alive)setError(error.message);});return()=>{alive=false;};},[]);
+
   const [characters, setCharacters] = useState<Character[]>([
     { name: '', image: null },
   ]);
@@ -221,6 +225,7 @@ const App: React.FC = () => {
               <a href="/mcp" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">MCP</a>
               <a href="/documentations" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">Documentations</a>
             </nav>
+            {incomingScript && <section className="mb-6 rounded-lg border border-cyan-700 p-4"><p>Naskah dari Script Studio siap digunakan. Naskah yang sedang diisi akan diganti hanya setelah Anda menekan tombol ini.</p><button type="button" className="mt-3 min-h-11 rounded-md bg-cyan-400 px-4 font-semibold text-slate-950" onClick={()=>{setCustomStory(incomingScript);setUseOwnStory(true);setIncomingScript('');const url=new URL(window.location.href);url.searchParams.delete('scriptHandoff');window.history.replaceState(null,'',url);}}>Gunakan sebagai naskah VO</button><button type="button" className="ml-3 min-h-11 px-3 text-slate-300" onClick={()=>setIncomingScript('')}>Batal</button></section>}
             <StoryInputForm
               speechPattern={speechPattern}
               onSpeechPatternChange={setSpeechPattern}
