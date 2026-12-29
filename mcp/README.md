@@ -19,3 +19,7 @@ Referensi: https://docs.emdashcms.com/reference/mcp-server/
 ## Tool kreatif
 
 Endpoint yang sama kini menyediakan storyweaver_storyboard (content:write), storyweaver_generate_image (media:write), dan storyweaver_flow_prompt (content:read). Gunakan tools/list untuk schema parameter. Gambar menerima references berisi name, mimeType dan base64Data (tanpa awalan data URL), maksimal request 12 MB. Hasil imageUrl berupa data URL dan belum disimpan; unggah lewat media CMS lalu teruskan ID aset untuk handoff. Video Flow tetap menggunakan browser. Kuota model berlaku. Uji live: node scripts/test-creative-mcp.mjs (memakai token lokal dan kuota satu storyboard).
+
+## Script Studio untuk Karyo
+
+Tool tambahan: storyweaver_script_generator_get, storyweaver_script_generate, storyweaver_script_draft_get, storyweaver_script_draft_save, storyweaver_script_send_to_weaver. Gunakan content:read untuk membaca dan content:write untuk aksi tulis/generasi. Pemilik draft berasal dari email pemilik token terautentikasi. Alur: generator_get → draft_get → generate → save dengan revision yang dibaca → send_to_weaver dengan revision hasil simpan. Konflik perlu ditinjau, jangan dicoba ulang dengan menimpa otomatis. Handoff mengembalikan URL berumur 24 jam yang dibuka pada akun browser yang sama. Uji live opsional: node scripts/test-script-mcp.mjs; memakai token Muse, satu generasi berkuota dan menyimpan isi draft yang sudah ada tanpa mengubah isinya jika tersedia.
