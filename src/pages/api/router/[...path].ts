@@ -1,3 +1,4 @@
+import {proxyRouterResponse} from '../../../server/router-response';
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
 import { getRouterKey } from '../../../server/settings';
@@ -18,7 +19,7 @@ export const ALL: APIRoute = async ({ request, params }) => {
       headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: request.headers.get('Accept') || 'application/json' },
       redirect: 'error', signal: AbortSignal.timeout(180000),
     });
-    return new Response(response.body, { status: response.status, headers: { 'Content-Type': response.headers.get('Content-Type') || 'application/json', 'Cache-Control': 'no-store' } });
+    return proxyRouterResponse(response);
   } catch {
     return Response.json({ message: '9Router tidak dapat dihubungi. Coba kembali.' }, { status: 502 });
   }
