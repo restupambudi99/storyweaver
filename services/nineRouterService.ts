@@ -19,7 +19,7 @@ export const DEFAULT_SETTINGS: NineRouterSettings = {
     baseUrl: '/api/router',
     apiKey: '',
     textModel: 'cx/gpt-6-luna',
-    imageModel: 'cx/gpt-image-2.5-flare',
+    imageModel: 'cx/gpt-image-2',
     imageSize: 'auto',
     concurrency: 2,
 };
@@ -31,6 +31,7 @@ export const loadSettings = (): NineRouterSettings => {
         const saved = JSON.parse(raw);
         const merged = { ...DEFAULT_SETTINGS, ...saved, baseUrl: '/api/router', apiKey: '' };
         if (!/^cx\/gpt-/.test(merged.textModel)) merged.textModel = DEFAULT_SETTINGS.textModel;
+        if (merged.imageModel === 'cx/gpt-image-2.5-flare') merged.imageModel = DEFAULT_SETTINGS.imageModel;
         if (!/^cx\/gpt-/.test(merged.imageModel)) merged.imageModel = DEFAULT_SETTINGS.imageModel;
         // Nilai kosong di storage jangan menimpa default dari .env
         (['baseUrl', 'apiKey', 'textModel', 'imageModel'] as const).forEach(k => {
