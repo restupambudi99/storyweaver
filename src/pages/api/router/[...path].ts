@@ -1,3 +1,4 @@
+import {callAiRouter} from '../../../server/ai-router';
 import {proxyRouterResponse} from '../../../server/router-response';
 import type { APIRoute } from 'astro';
 import { env } from 'cloudflare:workers';
@@ -14,10 +15,9 @@ export const ALL: APIRoute = async ({ request, params }) => {
   try {
     const base = new URL((env as any).NINEROUTER_BASE_URL || 'https://9routers.vpsarenka.site/v1');
     if (base.protocol !== 'https:') throw new Error('Endpoint harus HTTPS');
-    const response = await fetch(`${base.href.replace(/\/$/, '')}/${params.path}`, {
+    const response = await callAiRouter(base.href,key,'/'+params.path, {
       method: request.method, body,
-      headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Accept: request.headers.get('Accept') || 'application/json' },
-      redirect: 'error', signal: AbortSignal.timeout(180000),
+      headers: { 'Content-Type': 'application/json', Accept: request.headers.get('Accept') || 'application/json' },
     });
     return proxyRouterResponse(response);
   } catch {

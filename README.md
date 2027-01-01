@@ -36,7 +36,13 @@ Versi awal memakai 9Router (OpenAI-compatible) sebagai pengganti Gemini SDK.
 
 ## Memilih model gambar
 
-Pilih model dari daftar 9Router yang mendukung gambar referensi. Ketersediaan, biaya, serta dukungan parameter mengikuti konfigurasi provider 9Router milik Anda dan belum diverifikasi tanpa API key.
+Generasi gambar melalui browser dan MCP selalu memprioritaskan GPT (default `cx/gpt-image-2`). Jika provider gagal, server mencoba model Antigravity yang tercantum pada `/v1/models/image`, lalu model lain yang tersedia. Maksimal dua percobaan cadangan dalam batas waktu total 180 detik; dukungan dan kuota provider tetap menentukan keberhasilan. Prompt serta referensi dipertahankan saat berpindah model.
+
+Storyboard dengan cukup adegan tengah menyisipkan dua B-roll objek secara acak sesuai potongan VO. Adegan pertama/terakhir serta adegan bicara yang diminta dipertahankan. B-roll memakai narasi tanpa lip-sync, tidak mengirim foto karakter, dan menghasilkan prompt Flow khusus objek.
+
+Validasi lokal: `node --experimental-strip-types --test tests/*.test.ts` dan `npx tsc --noEmit`. Uji produksi opsional `node scripts/test-broll-live.mjs` memakai token Codex dari `.secrets/mcp.json`, mengonsumsi kuota AI, dan menyimpan storyboard, gambar, serta prompt Flow ke `.secrets/` yang diabaikan Git.
+
+Jika endpoint publik mengembalikan HTML 403 sementara aplikasi 9Router lokal sehat, periksa proxy `/v1/` di server web. Jangan mengganti key berulang kali untuk kesalahan routing. Respons provider 401/403 diteruskan sebagai kesalahan gateway tanpa tantangan login browser. Key Worker `NINEROUTER_API_KEY` mengungguli key terenkripsi D1, sehingga rotasinya harus memperbarui secret Worker juga.
 
 ## Script Studio
 

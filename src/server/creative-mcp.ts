@@ -1,3 +1,4 @@
+import {callAiRouter} from './ai-router';
 import {scriptTools,runScriptTool,ScriptToolError} from './script-mcp';
 import { creativeScopeAllowed } from './mcp-policy';
 import { DEFAULT_SETTINGS, generateScenePrompts, regenerateSingleImage } from '../../services/nineRouterService';
@@ -38,7 +39,7 @@ export async function runCreativeTool(name: string, args: any, owner?:string) {
  const key=await getRouterKey(); if(!key) throw new Error('Configure the server 9Router key in Story Weaver first');
  const base=new URL((env as any).NINEROUTER_BASE_URL||'https://9routers.vpsarenka.site/v1');
  if(base.protocol!=='https:') throw new Error('HTTPS provider required');
- const settings={...DEFAULT_SETTINGS,baseUrl:base.href.replace(/\/$/,''),transport:((url:any,init:any)=>fetch(url,{...init,headers:{...init?.headers,Authorization:`Bearer ${key}`},redirect:'error',signal:AbortSignal.timeout(180000)})) as typeof fetch};
+ const settings={...DEFAULT_SETTINGS,baseUrl:base.href.replace(/\/$/,''),transport:((url:any,init:any)=>callAiRouter(base.href,key,String(url).slice(base.href.replace(/\/$/,'').length),init)) as typeof fetch};
  if(name==='storyweaver_script_generate') return runScriptTool(name,args,owner||'',settings);
  if(name==='storyweaver_storyboard') return generateScenePrompts(settings,args.script,true,args.sceneCount,args.characterNames,true,'indonesian',(args.speechPattern||'hook-cta') as SpeechPattern);
  const imageUrl=await regenerateSingleImage(settings,{sceneDescription:args.sceneDescription,storySetting:args.storySetting,characters:args.references,shotType:args.shotType,characterOutfits:[],useReferenceOutfit:true});
