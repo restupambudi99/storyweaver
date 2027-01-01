@@ -212,7 +212,7 @@ const App: React.FC = () => {
         setRegeneratingIndex(null);
         setEditingIndex(null);
     }
-  }, [settings, characters, storyContext, useReferenceOutfit]);
+  }, [settings, characters, storyContext, useReferenceOutfit, generatedAssets]);
 
   return (
     <div className="min-h-screen bg-slate-900 text-slate-100 font-sans flex flex-col items-center p-4 sm:p-6 lg:p-8">

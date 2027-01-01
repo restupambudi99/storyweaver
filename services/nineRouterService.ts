@@ -242,7 +242,7 @@ const createImageGenerationPrompt = (
     sceneDescription: string, characters: CharacterApiData[], storySetting: string,
     characterOutfits: CharacterOutfit[], useReferenceOutfit: boolean, aspectRatioPrompt: string
 ): string => {
-    if (!characters.length) return `Create a hyperrealistic real-camera photographic object B-roll keyframe. Illustrate this exact scene: ${sceneDescription}. Related location continuity: ${storySetting}. Format: ${aspectRatioPrompt}. Show only the narration-relevant object/environment, with authentic materials and physically plausible natural light. No people, body parts, hands, faces, silhouettes or human reflections. No cartoon, CGI, illustration, infographic, collage, captions, invented logos or claims. Do not invent evidence or depict an unproven medical effect.`;
+    if (!characters.length) return `Create a hyperrealistic real-camera photographic object B-roll keyframe. The supplied blank canvas is only a generation canvas, not a subject reference; replace it entirely with the requested scene. Illustrate this exact scene: ${sceneDescription}. Related location continuity: ${storySetting}. Format: ${aspectRatioPrompt}. Show only the narration-relevant object/environment, with authentic materials and physically plausible natural light. No people, body parts, hands, faces, silhouettes or human reflections. No cartoon, CGI, illustration, infographic, collage, captions, invented logos or claims. Do not invent evidence or depict an unproven medical effect.`;
     const characterReferences = characters.map((char, index) =>
         `Input image ${index + 1} is the ONLY reference for the character "${char.name}".`
     ).join(' ');
@@ -276,6 +276,8 @@ const pickImageFromResponse = (json: any): string | null => {
 
 const generateOneImage = async (s: NineRouterSettings, prompt: string, characters: CharacterApiData[]): Promise<string> => {
     const refs = characters.map(c => `data:${c.mimeType};base64,${c.base64Data}`);
+    // 9Router native GPT Image needs a frame; object shots use a neutral canvas, never character photos.
+    if (!refs.length) refs.push('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJAAAAXklEQVR4nO3PMQ0AMAzAsPInvYLYYVWKESTzjhsd8KsBrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BrQGtAa0BbQHKU9LC7/CP1AAAAABJRU5ErkJggg==');
     const body: any = {
         model: s.imageModel.trim(),
         prompt,
