@@ -1,0 +1,85 @@
+---
+import { safeReturnPath } from '../server/session';
+const next = safeReturnPath(Astro.url.searchParams.get('next'));
+const error = Astro.url.searchParams.get('error');
+const message = error === 'limited' ? 'Terlalu banyak percobaan. Coba lagi dalam 15 menit.' : error === 'credentials' ? 'Email atau kata sandi tidak cocok. Silakan coba lagi.' : '';
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Masuk — Story Weaver</title>
+  </head>
+  <body>
+    <div class="login-shell">
+      <header class="brand">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M5 7h22M5 16h22M5 25h22M10 3v26M22 3v26" stroke="currentColor" stroke-width="2"/><path d="m10 7 12 9-12 9" stroke="currentColor" stroke-width="2"/></svg>
+        <span>Story Weaver</span>
+      </header>
+      <main>
+        <section class="studio" aria-labelledby="studio-title">
+          <h2 id="studio-title">Cerita Anda.<br />Siap jadi adegan.</h2>
+          <p class="intro">Rangkai naskah, visual, dan voice over dalam satu ruang kerja.</p>
+          <div class="workflow" aria-label="Alur kerja Story Weaver">
+            <div><span class="stage">Script Studio</span><p>Temukan alur dan tulis naskahnya.</p></div>
+            <div><span class="stage">Storyboard</span><p>Ubah narasi menjadi adegan dan B-roll.</p></div>
+            <div><span class="stage">Prompt Flow</span><p>Bawa visual dan VO ke produksi video.</p></div>
+          </div>
+        </section>
+        <section class="sign-in" aria-labelledby="login-title">
+          <h1 id="login-title">Masuk ke studio</h1>
+          <p class="description">Lanjutkan naskah dan storyboard Anda.</p>
+          <form method="post" action="/api/auth/login">
+            <input type="hidden" name="next" value={next} />
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" placeholder="nama@email.com" required maxlength="254" autocapitalize="none" spellcheck="false" /></div>
+            <div class="field"><label for="password">Kata sandi</label><div class="password-field"><input id="password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required maxlength="256" /><button id="toggle-password" class="reveal" type="button" aria-controls="password" aria-pressed="false" hidden>Lihat</button></div></div>
+            {message && <p class="error" role="alert">{message}</p>}
+            <button class="submit" type="submit"><span>Masuk ke Story Weaver</span><span aria-hidden="true">→</span></button>
+            <p class="session-note">Tetap masuk selama 7 hari di perangkat ini.</p>
+          </form>
+          <p class="account-note">Akses khusus akun yang telah terdaftar.<br />Gunakan email dan kata sandi Story Weaver Anda.</p>
+        </section>
+      </main>
+      <footer><span>Story Weaver <span class="footer-dot" aria-hidden="true">·</span> Arenka</span><span>Ruang untuk cerita berikutnya.</span></footer>
+    </div>
+    <script>
+      const toggle = document.querySelector<HTMLButtonElement>('#toggle-password');
+      const password = document.querySelector<HTMLInputElement>('#password');
+      if (toggle && password) {
+        toggle.hidden = false;
+        toggle.addEventListener('click', () => {
+          const reveal = password.type === 'password';
+          password.type = reveal ? 'text' : 'password';
+          toggle.textContent = reveal ? 'Sembunyikan' : 'Lihat';
+          toggle.setAttribute('aria-pressed', String(reveal));
+        });
+      }
+      document.querySelector('form')?.addEventListener('submit', () => {
+        const button = document.querySelector<HTMLButtonElement>('.submit');
+        if (button) { button.disabled = true; button.querySelector('span')!.textContent = 'Memeriksa akun…'; }
+      });
+    </script>
+  </body>
+</html>
+<style>
+  :global(*){box-sizing:border-box} :global(body){margin:0;background:#0b0b0c;color:#f4f4f5;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color-scheme:dark}
+  :global(button),:global(input){font:inherit} :global(button){cursor:pointer} :global(:focus-visible){outline:2px solid #22d3ee;outline-offset:4px}
+  .login-shell{max-width:1280px;min-height:100svh;margin:auto;padding:40px 56px 28px;display:flex;flex-direction:column}
+  .brand{display:flex;align-items:center;gap:12px;font-size:19px;font-weight:600;letter-spacing:-.5px}.brand svg{color:#22d3ee}
+  /* Two columns share 1168px: 560 + 168 gap + 440 form at full width. */
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,408px);align-items:center;gap:100px;padding:72px 0}
+  .studio h2{font-size:32px;line-height:1.17;letter-spacing:-1.1px;font-weight:500;margin:0 0 20px}.intro{max-width:340px;color:#b4b4b8;margin:0;font-size:16px;line-height:1.65}
+  .workflow{margin-top:36px;display:grid;gap:20px}.workflow>div{padding-left:16px;border-left:2px solid #303034}.stage{font-size:14px;color:#ededf0}.workflow p{font-size:14px;color:#a5a5ad;margin:3px 0 0}
+  .sign-in{background:#151517;padding:36px 32px;border-radius:8px}h1{font-size:26px;line-height:1.25;letter-spacing:-.7px;font-weight:600;margin:0 0 10px}.description{margin:0 0 30px;font-size:14px;color:#b4b4b8}
+  form{margin:0}.field{margin-bottom:22px}label{display:block;font-size:14px;margin:0 0 9px;color:#e4e4e7}
+  input:not([type=hidden]){display:block;width:100%;min-height:48px;border:1px solid #444448;border-radius:4px;padding:12px;background:#1d1d20;color:#fafafa;font-size:15px;transition:border-color .15s}input::placeholder{color:#9999a2}input:hover{border-color:#71717a}input:focus{border-color:#22d3ee}
+  .password-field{position:relative}.password-field input{padding-right:112px}.reveal{position:absolute;right:6px;top:4px;min-height:40px;padding:0 8px;background:none;border:0;color:#d4d4d8;font-size:12px;border-radius:4px}.reveal:hover{color:white;background:#303034}.reveal[hidden]{display:none}
+  .submit{width:100%;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:0;border-radius:24px;background:#f4f4f5;color:#161618;padding:12px 20px;font-size:14px;font-weight:600;transition:background .15s,transform .15s}.submit:hover{background:#dcdce0}.submit:active{transform:translateY(1px)}.submit:disabled{cursor:wait;opacity:.65}
+  .session-note{font-size:12px;text-align:center;color:#a5a5ad;margin:14px 0 0}.account-note{font-size:12px;line-height:1.7;color:#a5a5ad;margin:28px 0 0}.error{color:#ffb4b4;font-size:14px;background:#342020;padding:12px;border-radius:4px;margin:0 0 20px}
+  footer{display:flex;justify-content:space-between;gap:16px;color:#9999a2;font-size:12px}.footer-dot{padding:0 5px}
+  @media(max-width:900px){.login-shell{padding:32px}main{gap:40px;grid-template-columns:minmax(0,1fr) minmax(0,360px)}.sign-in{padding:28px 24px}.studio h2{font-size:28px}.intro{font-size:14px}}
+  @media(max-width:640px){.login-shell{padding:24px 20px;min-height:100svh}.brand{font-size:18px}main{display:flex;flex-direction:column;gap:0;align-items:stretch;justify-content:center;padding:44px 0}.studio{display:none}.sign-in{width:100%;max-width:408px;margin:0 auto;padding:28px 20px}h1{font-size:24px}footer{font-size:12px}footer>span:last-child{display:none}}
+  @media(prefers-reduced-motion:reduce){input:not([type=hidden]),.submit{transition:none}}
+</style>

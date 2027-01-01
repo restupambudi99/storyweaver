@@ -23,6 +23,7 @@ public/app.css
 .emdash/
 .secrets/
 .taste-skill/inspect/
+.taste-skill/after-login/
 
 # Editor directories and files
 .vscode/*

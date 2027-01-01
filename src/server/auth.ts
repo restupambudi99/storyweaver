@@ -1,8 +1,9 @@
 import { env } from 'cloudflare:workers';
-import { verifyPassword } from './password';
+import { sessionEmail } from './session';
 
 export async function authenticate(request: Request) {
-  const email = verifyPassword(request.headers.get('Authorization'), (env as any).ADMIN_PASSWORD_HASH);
+  const secret = (env as any).ADMIN_PASSWORD_HASH;
+  const email = sessionEmail(request.headers.get('Cookie'), secret);
   if (!email) throw new Error('Autentikasi diperlukan');
   return { email, name: email.split('@')[0], role: 50 };
 }
