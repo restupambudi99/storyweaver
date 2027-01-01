@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { splitNarration, attachTimeline, flowPrompt, sceneAudioModes } from '../services/storyboard.ts';
+import { splitNarration, attachTimeline, flowPrompt, sceneAudioModes, chooseObjectScenes } from '../services/storyboard.ts';
 
 test('VO source stays complete, ordered and unchanged across contiguous estimated scenes', () => {
     const source = 'Saya masuk ke dapur. Di meja ada jahe segar. Lalu saya membaca hasil penelitian dengan teliti sebelum mengambil kesimpulan.';
@@ -63,4 +63,14 @@ test('six scenes support hook/CTA, hook/middle/CTA and narration-only without du
     assert.match(prompts[1], /OFF-SCREEN VOICE-OVER/);
     assert.doesNotMatch(prompts[1], /ON-SCREEN SPEECH/);
     assert.equal(timeline.map(sc => sc.voiceOver).join(' '), source);
+});
+
+test('random object inserts keep endpoints and requested middle speech, and export no lip-sync',()=>{
+ const modes=sceneAudioModes(6,'hook-middle-cta');
+ const selected=chooseObjectScenes(6,modes,()=>0.2);
+ assert.equal(selected.length,2);assert.equal(new Set(selected).size,2);
+ assert.ok(selected.every(i=>i>0&&i<5&&modes[i]==='voiceover'));
+ assert.notDeepEqual(chooseObjectScenes(8,sceneAudioModes(8,'hook-cta'),()=>0),chooseObjectScenes(8,sceneAudioModes(8,'hook-cta'),()=>0.99));
+ const prompt=flowPrompt({sceneDescription:'Macro shot of fresh ginger.',scenePrompt:'Subtle push in.',voiceOver:'Jahe segar di meja.',shotType:'object',audioMode:'onscreen'},1);
+ assert.ok(prompt.includes('OBJECT B-ROLL OVERRIDE'));assert.ok(prompt.includes('OFF-SCREEN VOICE-OVER'));assert.ok(!prompt.includes('ON-SCREEN SPEECH:'));
 });

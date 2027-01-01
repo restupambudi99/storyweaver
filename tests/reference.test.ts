@@ -50,3 +50,13 @@ test('hasil parsial dikirim dan konteks tetap tersedia ketika provider gagal', a
     assert.match(result.assets[0].error || '', /Provider unavailable/);
   } finally { globalThis.fetch = original; }
 });
+
+test('object scenes omit character photos and preserve roles across image results',async()=>{
+ const original=globalThis.fetch;let objectCalls=0,characterCalls=0;
+ globalThis.fetch=async(url,init)=>{
+  if(String(url).endsWith('/chat/completions'))return Response.json({choices:[{message:{content:JSON.stringify({storySetting:'A coherent kitchen.',scenes:Array.from({length:6},(_,i)=>({sceneDescription:'Distinct scene '+i,scenePrompt:'Subtle motion '+i}))})}}]});
+  const body=JSON.parse(String(init?.body));if(body.prompt.includes('object B-roll keyframe')){objectCalls++;assert.deepEqual(body.images,[]);assert.ok(body.prompt.includes('No people'));}else{characterCalls++;assert.equal(body.images.length,1);}
+  return Response.json({data:[{b64_json:'fixture'}]});
+ };
+ try{const result=await generateVideoAssets(DEFAULT_SETTINGS,'Satu dua tiga empat lima enam tujuh delapan sembilan sepuluh sebelas duabelas',true,characters,6,true,'indonesian',undefined,undefined,'hook-middle-cta');assert.equal(objectCalls,2);assert.equal(characterCalls,4);assert.equal(result.assets[0].shotType,'character');assert.equal(result.assets[5].shotType,'character');assert.equal(result.assets[3].audioMode,'onscreen');assert.ok(result.assets.filter(a=>a.shotType==='object').every(a=>a.audioMode==='voiceover'));}finally{globalThis.fetch=original;}
+});

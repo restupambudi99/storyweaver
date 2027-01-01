@@ -235,7 +235,7 @@ const StoryInputForm: React.FC<StoryInputFormProps> = ({
           </select>
           <p className="mt-2 text-sm text-slate-400">Adegan bicara memakai lip-sync karakter utama. Adegan lainnya VO tanpa gerakan bibir. Naskah sumber dibaca sekali secara berurutan.</p>
         </div>
-        <p className="mt-3 text-sm text-slate-300">Identitas wajah dan pakaian dipertahankan. Aksi, pose, kamera, dan lokasi dibuat beragam sesuai VO dengan kesinambungan tempat. Timecode adalah estimasi 140 kata/menit; periksa kemiripan wajah pada hasil AI.</p>
+        <p className="mt-3 text-sm text-slate-300">Identitas wajah dan pakaian dipertahankan. Aksi, pose, kamera, dan lokasi dibuat beragam sesuai VO dengan kesinambungan tempat. Minimal dua adegan tengah dipilih acak menjadi B-roll objek sesuai VO (tanpa karakter). Timecode adalah estimasi 140 kata/menit; periksa kemiripan wajah pada hasil AI.</p>
          <button
           onClick={onSubmit}
           disabled={isButtonDisabled}

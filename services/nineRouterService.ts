@@ -1,4 +1,4 @@
-import { splitNarration, attachTimeline, sceneAudioModes, type SpeechPattern, type SceneTiming } from './storyboard.ts';
+import { splitNarration, attachTimeline, sceneAudioModes, chooseObjectScenes, type SpeechPattern, type SceneTiming } from './storyboard.ts';
 // Layanan AI lewat 9Router (OpenAI-compatible).
 // Teks  : POST {baseUrl}/chat/completions
 // Gambar: POST {baseUrl}/images/generations, referensi pada images[] tanpa duplikasi.
@@ -185,10 +185,13 @@ export const generateScenePrompts = async (
     characterNames: string[], useReferenceOutfit: boolean, dialogLanguage: 'indonesian' | 'english', speechPattern: SpeechPattern
 ): Promise<SceneGenerationResult> => {
     const audioModes = sceneAudioModes(numberOfImages, speechPattern);
+    const objectScenes = new Set(chooseObjectScenes(numberOfImages,audioModes));
+    objectScenes.forEach(i=>{audioModes[i]='voiceover';});
     const narration = isCustomStory ? splitNarration(storyContent, numberOfImages) : null;
     const json = await chatJson(s, `Create EXACTLY ${numberOfImages} sequential photographic storyboard scenes featuring ${JSON.stringify(characterNames)}.
 ${narration ? `The following Indonesian voice-over segments are immutable source data, in order: ${JSON.stringify(narration)}. For scene i illustrate segment i; do not translate, paraphrase, add or omit narration.` : `Develop Indonesian narration from this theme: ${JSON.stringify(storyContent)}. Include voiceOver in each scene.`}
 Return JSON: {"storySetting":"English location continuity bible", "characterOutfits":[], "scenes":[{"sceneDescription":"English detailed keyframe direction", "scenePrompt":"English animation direction", "voiceOver":"Indonesian narration for theme mode only"}]}.
+OBJECT B-ROLL PLAN: scenes ${JSON.stringify([...objectScenes].map(i=>i+1))} MUST be realistic object-only images, not portraits: choose the concrete object, food, material, document or real-world environment actually discussed in that exact VO segment. For abstract narration use a relevant grounded environment/object, never invent scientific results or unrelated props. No people, body parts, hands, faces, silhouettes or reflections of people. No text cards or collage. Describe the object, framing, material, location, realistic light and its connection to the narration in sceneDescription. scenePrompt must animate that SAME object image only, with off-screen narration, no lip-sync, no character entering. These object scenes override character-presence instructions. The first and final scenes retain their requested roles and are never randomly replaced.
 AUDIO PLAN BY SCENE (in order): ${JSON.stringify(audioModes)}. For each onscreen scene, compose an eye-level medium close-up of ONLY the primary reference character (${JSON.stringify(characterNames[0])}) addressing the viewer, mouth unobstructed, ready to deliver that scene's exact Indonesian source line. No extra dialogue. For voiceover scenes use creative narrative action or B-roll; people remain silent. The first scene is the hook and the last the closing/CTA beat; do not invent a CTA or alter the source words. If an onscreen middle scene is selected it is a direct-to-camera explanation beat. Keep settings related across both modes.
 Establish a coherent real-world location network with recurring architectural details, time of day, props and a motivated route between places. Do not teleport between unrelated locations.
 Every scene must visibly advance its narration beat with a DIFFERENT meaningful action, framing and camera angle from adjacent scenes. Use wide establishing shots, medium action shots, over-shoulder views, close-ups and relevant object inserts when appropriate; avoid repeating a static full-body portrait. Each sceneDescription must specify its location, subject action, meaningful prop, framing, angle and natural lighting. Characters may sit, walk, handle relevant objects and react naturally. Not every shot needs every character; object inserts may omit characters. No generic infographic cards or text overlays unless explicitly requested by the source. Do not turn research claims into invented clinical evidence.
@@ -203,7 +206,7 @@ Keep scenePrompt in English: one simple physically plausible action starting fro
     const voices = narration || json.scenes.map((sc: any) => sc.voiceOver);
     if (voices.some((vo: unknown) => typeof vo !== 'string' || !vo.trim())) throw new Error('Naskah VO adegan tidak lengkap.');
     const timing = attachTimeline(voices);
-    return { storySetting: json.storySetting, characterOutfits: [], scenes: json.scenes.map((sc: any, i: number) => ({ sceneDescription: sc.sceneDescription, scenePrompt: sc.scenePrompt, ...timing[i], audioMode: audioModes[i] })) };
+    return { storySetting: json.storySetting, characterOutfits: [], scenes: json.scenes.map((sc: any, i: number) => ({ sceneDescription: sc.sceneDescription, scenePrompt: sc.scenePrompt, ...timing[i], audioMode: audioModes[i], shotType: objectScenes.has(i)?'object':'character' })) };
 
 };
 
@@ -239,6 +242,7 @@ const createImageGenerationPrompt = (
     sceneDescription: string, characters: CharacterApiData[], storySetting: string,
     characterOutfits: CharacterOutfit[], useReferenceOutfit: boolean, aspectRatioPrompt: string
 ): string => {
+    if (!characters.length) return `Create a hyperrealistic real-camera photographic object B-roll keyframe. Illustrate this exact scene: ${sceneDescription}. Related location continuity: ${storySetting}. Format: ${aspectRatioPrompt}. Show only the narration-relevant object/environment, with authentic materials and physically plausible natural light. No people, body parts, hands, faces, silhouettes or human reflections. No cartoon, CGI, illustration, infographic, collage, captions, invented logos or claims. Do not invent evidence or depict an unproven medical effect.`;
     const characterReferences = characters.map((char, index) =>
         `Input image ${index + 1} is the ONLY reference for the character "${char.name}".`
     ).join(' ');
@@ -321,7 +325,7 @@ export const generateVideoAssets = async (
     onProgress?.(`Membuat gambar 0/${scenes.length}...`);
     const tasks = scenes.map((sc, index) => async () => {
         try {
-            const url = await generateOneImage(s, createImageGenerationPrompt(sc.sceneDescription, characters, storySetting, characterOutfits, true, aspectRatioPrompt), characters);
+            const url = await generateOneImage(s, createImageGenerationPrompt(sc.sceneDescription, sc.shotType==='object'?[]:characters, storySetting, characterOutfits, true, aspectRatioPrompt), sc.shotType==='object'?[]:characters);
             onAsset?.({ ...sc, imageUrl: url }, index);
             return url;
         } catch (error) { onAsset?.({ ...sc, imageUrl: null, error: (error as Error).message }, index); throw error; }
@@ -338,12 +342,12 @@ export const generateVideoAssets = async (
 
 export const regenerateSingleImage = async (s: NineRouterSettings, params: {
     sceneDescription: string; characters: CharacterApiData[]; storySetting: string;
-    characterOutfits: CharacterOutfit[]; useReferenceOutfit: boolean;
+    characterOutfits: CharacterOutfit[]; useReferenceOutfit: boolean; shotType?: 'character'|'object';
 }): Promise<string> => {
     assertReady(s, true);
-    const prompt = createImageGenerationPrompt(params.sceneDescription, params.characters, params.storySetting,
+    const prompt = createImageGenerationPrompt(params.sceneDescription, params.shotType==='object'?[]:params.characters, params.storySetting,
         params.characterOutfits, params.useReferenceOutfit, getAspectRatioPrompt(params.characters));
-    return generateOneImage(s, prompt, params.characters);
+    return generateOneImage(s, prompt, params.shotType==='object'?[]:params.characters);
 };
 
 export const testConnection = async (s: NineRouterSettings): Promise<string> => {

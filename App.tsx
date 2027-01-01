@@ -186,6 +186,7 @@ const App: React.FC = () => {
         
         const newImageUrl = await regenerateSingleImage(settings, {
             sceneDescription: newSceneDescription,
+            shotType: generatedAssets[index].shotType,
             characters: characterDataForApi,
             storySetting: storyContext.storySetting,
             characterOutfits: storyContext.characterOutfits,
