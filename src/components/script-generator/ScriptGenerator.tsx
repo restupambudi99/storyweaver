@@ -3,6 +3,8 @@ import type { ScriptDraft } from '../../../services/scriptDraft';
 import { useState, useEffect, useRef } from 'react';
 import { createPrompt, defaultValues, generators, type Field } from './config.ts';
 import './script-generator.css';
+import '../../styles/studio.css';
+import StudioBrand from '../../../components/StudioBrand';
 
 function FieldControl({field,value,onChange}:{field:Field;value:string;onChange:(value:string)=>void}){
  const custom = value==='Lainnya (Isi Manual)';
@@ -63,24 +65,25 @@ export default function ScriptGenerator(){
  }
  return <div className={`sg-app ${dark?'sg-dark':'sg-light'}`}>
   <aside className="sg-sidebar">
-   <div className="sg-brand"><span className="sg-brand-mark">✦</span><span><b>Script<span>Studio</span></b><small>STORY WEAVER</small></span></div>
-   <div className="sg-sidebar-title">GENERATORS</div>
-   <nav aria-label="Jenis generator" className="sg-nav">{generators.map((item,index)=><button key={item.name} type="button" className={active===index?'selected':''} onClick={()=>switchMode(index)} aria-current={active===index?'page':undefined}><span className="sg-nav-icon" aria-hidden="true">{item.icon}</span>{item.name}</button>)}</nav>
-   <div className="sg-sidebar-bottom"><a href="/">✦ &nbsp; Story Weaver</a><a href="/">← Kembali ke situs</a><small>Script Studio · Story Weaver</small></div>
+   <div className="sg-brand"><StudioBrand /></div>
+   <div className="sg-sidebar-title">Generator naskah</div>
+   <nav aria-label="Jenis generator" className="sg-nav">{generators.map((item,index)=><button key={item.name} type="button" className={active===index?'selected':''} onClick={()=>switchMode(index)} aria-current={active===index?'page':undefined}>{item.name}</button>)}</nav>
+   <label className="sg-mobile-generator">Generator naskah<select value={active} disabled={busy||!ready} onChange={event=>void switchMode(Number(event.target.value))}>{generators.map((item,index)=><option key={item.name} value={index}>{item.name}</option>)}</select></label>
+   <div className="sg-sidebar-bottom"><a href="/">← Studio storyboard</a><a href="/documentations">Panduan & dokumentasi</a><form action="/api/auth/logout" method="post"><button type="submit">Keluar dari akun</button></form></div>
   </aside>
   <div className="sg-main">
-   <header className="sg-header"><h1>{generator.name}</h1><div className="sg-header-actions"><button type="button" onClick={()=>setDark(!dark)} aria-label={dark?'Aktifkan tema terang':'Aktifkan tema gelap'} title="Ganti tema">{dark?'☾':'☀'}</button><a href="/" aria-label="Kembali ke situs" title="Kembali ke situs">↪</a></div></header>
+   <header className="sg-header"><div><h1>Script Studio</h1><p>{generator.name}</p></div><div className="sg-header-actions"><button type="button" onClick={()=>setDark(!dark)} aria-label={dark?'Aktifkan tema terang':'Aktifkan tema gelap'} title="Ganti tema">{dark?'Tema terang':'Tema gelap'}</button><a href="/" aria-label="Kembali ke Story Weaver" title="Kembali ke Story Weaver">Storyboard <span aria-hidden="true">↗</span></a></div></header>
    <div className="sg-workspace">
     <div className="sg-form-column"><form onSubmit={event=>{event.preventDefault();generatePrompt();}}><fieldset disabled={busy||!ready} className="sg-form-fields">
-     {generator.sections.map((section,index)=><section className="sg-section" key={section.title}>
-      <h2><span>{String(index+1).padStart(2,'0')}</span>{section.title}</h2>
+     {generator.sections.map((section)=><section className="sg-section" key={section.title}>
+      <h2>{section.title.charAt(0) + section.title.slice(1).toLowerCase()}</h2>
       <div className="sg-fields">{section.fields.map(field=><FieldControl key={field.id} field={field} value={values[field.id]??''} onChange={value=>setValues(prev=>({...prev,[field.id]:value}))}/>)}</div>
      </section>)}
-     <div className="sg-form-actions"><button type="submit" className="sg-primary">▤ &nbsp; Generate Prompt</button><button type="button" className="sg-secondary" onClick={()=>{setValues(defaultValues(generator));setPrompt('');setResult('');setView('prompt');setNotice('Form direset.');}}>↺ &nbsp; Reset Form</button></div>
+     <div className="sg-form-actions"><button type="submit" className="sg-primary">Buat prompt</button><button type="button" className="sg-secondary" onClick={()=>{setValues(defaultValues(generator));setPrompt('');setResult('');setView('prompt');setNotice('Form direset.');}}>Reset form</button></div>
     </fieldset></form></div>
     <div className="sg-output-column"><div className="sg-output-card">
-      <div className="sg-output-top"><span className="sg-window-dots"><i/><i/><i/></span><span>{view==='result'?'Hasil Script':'Prompt AI'}</span><button type="button" className="sg-copy" disabled={!shown} onClick={copy}>COPY</button></div>
-     <div className={`sg-output-text ${shown?'has-content':''}`} role="region" aria-label="Prompt AI">{view==='result'?<textarea aria-label="Edit hasil script" value={result} disabled={!ready||busy} onChange={e=>setResult(e.target.value)} spellCheck={false}/>:<pre>{shown||'Isi form untuk membuat prompt, lalu klik Buat Script dengan AI.'}</pre>}</div>
+      <div className="sg-output-top"><span>{view==='result'?'Hasil naskah':'Prompt AI'}</span><button type="button" className="sg-copy" disabled={!shown} onClick={copy}>Salin</button></div>
+     <div className={`sg-output-text ${shown?'has-content':''}`} role="region" aria-label={view==='result'?'Hasil naskah':'Prompt AI'}>{view==='result'?<textarea aria-label="Edit hasil script" value={result} disabled={!ready||busy} onChange={e=>setResult(e.target.value)} spellCheck={false}/>:shown?<pre>{shown}</pre>:<div className="sg-empty"><h2>Naskah dimulai di sini</h2><p>Lengkapi brief di sebelah, buat prompt, lalu kembangkan menjadi naskah dengan AI.</p><p>Hasil dapat disunting dan dikirim langsung sebagai voice over ke Story Weaver.</p></div>}</div>
      <p className="sg-save-status" role="status">{saveStatus}</p><div className="sg-output-footer"><button type="button" disabled={!prompt||busy||!ready} onClick={generateContent}>{busy?'Sedang membuat...':'Buat Script dengan AI'}</button><button type="button" disabled={!prompt||busy||!ready} onClick={()=>setView('prompt')}>Prompt</button><button type="button" disabled={!result||busy} onClick={()=>setView('result')}>Hasil</button><button type="button" disabled={!shown} onClick={download}>Unduh TXT</button><button type="button" disabled={!result.trim()||busy||!ready} onClick={sendToWeaver}>Kirim ke Story Weaver</button></div>
     </div></div>
    </div>

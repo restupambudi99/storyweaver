@@ -215,13 +215,13 @@ const App: React.FC = () => {
   }, [settings, characters, storyContext, useReferenceOutfit, generatedAssets]);
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 font-sans flex flex-col items-center p-4 sm:p-6 lg:p-8">
-      <div className="w-full max-w-5xl mx-auto">
+    <div className="weaver-app min-h-screen text-slate-100">
+      <div className="weaver-container">
         <Header />
-        <main className="mt-8">
-          <div className="bg-slate-800 p-6 sm:p-8 rounded-2xl border border-slate-700">
+        <main>
+          <div className="weaver-composer">
             <SettingsPanel settings={settings} onChange={setSettings} rememberKey={rememberKey} onRememberKeyChange={setRememberKey} />
-            <nav aria-label="Integrasi dan dokumentasi" className="mb-6 flex flex-wrap gap-3">
+            <nav aria-label="Integrasi dan dokumentasi" className="weaver-navigation">
               <a href="/script-studio" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">Script Studio</a>
               <a href="/mcp" className="inline-flex min-h-11 items-center rounded-lg border border-slate-600 bg-slate-900/60 px-4 text-sm font-semibold text-cyan-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">MCP</a>
               <form method="post" action="/api/auth/logout" className="inline-flex"><button type="submit" className="min-h-11 rounded-lg px-4 text-sm text-slate-300 hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-cyan-500">Keluar</button></form>

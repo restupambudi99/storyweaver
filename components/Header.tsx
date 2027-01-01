@@ -1,15 +1,11 @@
 import React from 'react';
+import StudioBrand from './StudioBrand';
 
 const Header: React.FC = () => {
   return (
-    <header className="text-center">
-      <h1 className="text-4xl sm:text-5xl font-bold text-slate-100">
-        AI Story Weaver
-      </h1>
-      <p className="mt-3 text-lg text-slate-400">
-        Beri ide dan foto referensi karakter, lalu AI lewat 9Router membuat keyframe dan prompt video untuk Anda.
-      </p>
-      <a href="/_emdash/admin" className="inline-flex min-h-11 items-center mt-3 text-cyan-300 underline underline-offset-4">Buka CMS</a>
+    <header className="weaver-header">
+      <div className="studio-topbar"><StudioBrand /><a href="/_emdash/admin" className="studio-quiet-link">Buka CMS <span aria-hidden="true">↗</span></a></div>
+      <div className="weaver-heading"><h1>Studio storyboard</h1><p>Dari naskah voice over ke adegan, B-roll, dan prompt video.</p></div>
     </header>
   );
 };

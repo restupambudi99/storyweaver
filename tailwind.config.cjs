@@ -1,1 +1,1 @@
-module.exports = { content: ['./App.tsx', './components/**/*.tsx', './src/**/*.{astro,tsx}'], theme: { extend: {} }, plugins: [] };
+module.exports = { content: ['./App.tsx', './components/**/*.tsx', './src/**/*.{astro,tsx}'], theme: { extend: { colors: { slate: {50:'#fafafa',100:'#f4f4f5',200:'#e4e4e7',300:'#d4d4d8',400:'#a5a5ad',500:'#94949d',600:'#444448',700:'#303034',800:'#151517',900:'#0b0b0c',950:'#09090b'} }, fontFamily: {sans:['Arial','Helvetica','sans-serif']} } }, plugins: [] };
