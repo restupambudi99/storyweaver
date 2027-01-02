@@ -18,7 +18,7 @@ const STORAGE_KEY = 'storyweaver.9router.settings';
 export const DEFAULT_SETTINGS: NineRouterSettings = {
     baseUrl: '/api/router',
     apiKey: '',
-    textModel: 'xevo/gpt-6.1-sol',
+    textModel: 'cx/gpt-6-luna',
     imageModel: 'cx/gpt-image-2',
     imageSize: 'auto',
     concurrency: 2,
@@ -30,7 +30,7 @@ export const loadSettings = (): NineRouterSettings => {
         if (!raw) return { ...DEFAULT_SETTINGS };
         const saved = JSON.parse(raw);
         const merged = { ...DEFAULT_SETTINGS, ...saved, baseUrl: '/api/router', apiKey: '' };
-        if (!/^xevo\/gpt-/.test(merged.textModel)) merged.textModel = DEFAULT_SETTINGS.textModel;
+        if (!/^cx\/gpt-/.test(merged.textModel)) merged.textModel = DEFAULT_SETTINGS.textModel;
         if (merged.imageModel === 'cx/gpt-image-2.5-flare') merged.imageModel = DEFAULT_SETTINGS.imageModel;
         if (!/^cx\/gpt-/.test(merged.imageModel)) merged.imageModel = DEFAULT_SETTINGS.imageModel;
         // Nilai kosong di storage jangan menimpa default dari .env

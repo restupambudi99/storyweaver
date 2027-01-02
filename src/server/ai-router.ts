@@ -4,7 +4,7 @@ export async function callAiRouter(base:string,key:string,path:string,init:Reque
  const send=(body=init.body)=>fetch(base.replace(/\/$/,'')+path,{...init,body,headers:{...init.headers,Authorization:`Bearer ${key}`},redirect:'error',signal:AbortSignal.timeout(Math.max(1,deadline-Date.now()))});
  if(path==='/chat/completions'&&typeof init.body==='string'){
   const payload=JSON.parse(init.body);
-  if(typeof payload.model==='string'&&payload.model.startsWith('cx/gpt-'))payload.model='xevo/gpt-6.1-sol';
+  if(typeof payload.model==='string'&&payload.model.startsWith('xevo/'))payload.model='cx/gpt-6-luna';
   const response=await send(JSON.stringify(payload));
   if(payload.stream===true)return response;
   const raw=(await response.text()).replace(/data:\s*\[DONE\]\s*$/, '').trim();
