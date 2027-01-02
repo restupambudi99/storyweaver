@@ -17,7 +17,9 @@ export async function callAiRouter(base:string,key:string,path:string,init:Reque
  let raw=await response.text();
  const failed=()=>!response.ok||(/event:\s*error|"error"\s*:/.test(raw)&&!raw.includes('"b64_json"'));
  const status=()=>response.ok?502:response.status;
- if(failed()&&retryableImageError(status(),raw)){
+ const referenceImages=Array.isArray(original.images)?original.images:[];
+ const hasIdentityReference=referenceImages.some((ref:unknown)=>typeof ref==='string'&&ref.startsWith('data:image/')&&!ref.startsWith('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAIAAAAlC+aJ'));
+ if(!hasIdentityReference&&failed()&&retryableImageError(status(),raw)){
   let available:string[]=[];
   try{const res=await fetch(base.replace(/\/$/,'')+'/models/image',{headers:{Authorization:`Bearer ${key}`},redirect:'error',signal:AbortSignal.timeout(Math.max(1,Math.min(10000,deadline-Date.now())))});if(res.ok){const json=await res.json() as any;available=(json.data||[]).map((m:any)=>m.id).filter((m:unknown)=>typeof m==='string');}}catch{}
   const order=imageFallbackOrder(primary,available).slice(1,3);

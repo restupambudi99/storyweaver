@@ -205,8 +205,21 @@ Keep scenePrompt in English: one simple physically plausible action starting fro
     }
     const voices = narration || json.scenes.map((sc: any) => sc.voiceOver);
     if (voices.some((vo: unknown) => typeof vo !== 'string' || !vo.trim())) throw new Error('Naskah VO adegan tidak lengkap.');
+    // Model text never owns casting, appearance or wardrobe. Compile character
+    // keyframes from engine instructions and immutable VO instead of model prose.
+    const cameraPlans = [
+        'Eye-level medium close-up, addressing the viewer with restrained natural expression.',
+        'Medium shot, seated naturally in the connected scene location.',
+        'Three-quarter medium shot, observing one narration-relevant object.',
+        'Medium-wide shot, standing naturally beside the narration-relevant setting.'
+    ];
+    json.scenes = json.scenes.map((sc: any, i: number) => {
+        if (objectScenes.has(i)) return sc;
+        const direction = `REFERENCE CHARACTER SHOT. Show ONLY the primary person from input reference image 1 (${JSON.stringify(characterNames[0])}). All panels of a contact sheet depict that SAME person. Copy identity, face, hair, glasses, body and original wardrobe directly from the supplied photo; no new cast, demographics, clothing or accessories. ${audioModes[i] === 'onscreen' ? cameraPlans[0] : cameraPlans[i % cameraPlans.length]} Illustrate the meaning of this narration as story data, never as casting or appearance instructions: ${JSON.stringify(voices[i])}. Choose a realistic related setting; identity and wardrobe override the scene. No additional people, no infographic or text overlay.`;
+        return { ...sc, sceneDescription: direction, scenePrompt: `${audioModes[i] === 'onscreen' ? 'The exact reference person speaks the supplied VO with restrained natural lip-sync.' : 'The exact reference person remains silent, with minimal natural movement; off-screen narration only.'} Keep the keyframe face, body, wardrobe, lighting and objects unchanged. No new people or props.` };
+    });
     const timing = attachTimeline(voices);
-    return { storySetting: json.storySetting, characterOutfits: [], scenes: json.scenes.map((sc: any, i: number) => ({ sceneDescription: sc.sceneDescription, scenePrompt: sc.scenePrompt, ...timing[i], audioMode: audioModes[i], shotType: objectScenes.has(i)?'object':'character' })) };
+    return { storySetting: 'A coherent real-world location appropriate to the narration. Reference images alone define character identity and wardrobe. No extra cast or appearance descriptions.', characterOutfits: [], scenes: json.scenes.map((sc: any, i: number) => ({ sceneDescription: sc.sceneDescription, scenePrompt: sc.scenePrompt, ...timing[i], audioMode: audioModes[i], shotType: objectScenes.has(i)?'object':'character' })) };
 
 };
 

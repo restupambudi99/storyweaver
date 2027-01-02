@@ -42,7 +42,7 @@ test('hasil parsial dikirim dan konteks tetap tersedia ketika provider gagal', a
   try {
     const result = await generateVideoAssets(DEFAULT_SETTINGS, 'Fixture story', true, characters, 1, false, 'indonesian', undefined, (_asset, index) => partial.push(index));
     assert.deepEqual(partial, [0]);
-    assert.equal(result.storySetting, 'Fixture set');
+    assert.match(result.storySetting, /Reference images alone/);
     assert.equal(result.assets[0].imageUrl, null);
     assert.equal(result.assets[0].voiceOver, 'Fixture story');
     assert.equal(result.assets[0].startSeconds, 0);
