@@ -18,7 +18,7 @@ const STORAGE_KEY = 'storyweaver.9router.settings';
 export const DEFAULT_SETTINGS: NineRouterSettings = {
     baseUrl: '/api/router',
     apiKey: '',
-    textModel: 'cx/gpt-6-luna',
+    textModel: 'xevo/gpt-6.1-sol',
     imageModel: 'cx/gpt-image-2',
     imageSize: 'auto',
     concurrency: 2,
@@ -30,7 +30,7 @@ export const loadSettings = (): NineRouterSettings => {
         if (!raw) return { ...DEFAULT_SETTINGS };
         const saved = JSON.parse(raw);
         const merged = { ...DEFAULT_SETTINGS, ...saved, baseUrl: '/api/router', apiKey: '' };
-        if (!/^cx\/gpt-/.test(merged.textModel)) merged.textModel = DEFAULT_SETTINGS.textModel;
+        if (!/^xevo\/gpt-/.test(merged.textModel)) merged.textModel = DEFAULT_SETTINGS.textModel;
         if (merged.imageModel === 'cx/gpt-image-2.5-flare') merged.imageModel = DEFAULT_SETTINGS.imageModel;
         if (!/^cx\/gpt-/.test(merged.imageModel)) merged.imageModel = DEFAULT_SETTINGS.imageModel;
         // Nilai kosong di storage jangan menimpa default dari .env
@@ -56,7 +56,7 @@ const assertReady = (s: NineRouterSettings, needImage = false) => {
     if (!s.baseUrl.trim()) throw new Error('Endpoint 9Router belum diisi.');
     if (!s.textModel.trim()) throw new Error('Model teks belum dipilih di Pengaturan 9Router.');
     if (needImage && !s.imageModel.trim()) throw new Error('Model gambar belum dipilih di Pengaturan 9Router.');
-    if (!/^cx\/gpt-/.test(s.textModel) || (needImage && !/^cx\/gpt-/.test(s.imageModel))) throw new Error('Pilih model GPT teks dan GPT Image pada Pengaturan 9Router.');
+    if (! /^(cx|xevo)\/gpt-/.test(s.textModel) || (needImage && !/^cx\/gpt-/.test(s.imageModel))) throw new Error('Pilih model GPT teks dan GPT Image pada Pengaturan 9Router.');
 };
 
 const request = async (s: NineRouterSettings, path: string, init: RequestInit = {}) => {

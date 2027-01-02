@@ -14,7 +14,7 @@ const ModelField = ({ label, value, options, onValue, id, hint }: { label: strin
   <div>
     <label htmlFor={id} className="block text-sm font-medium text-slate-300 mb-1">{label}</label>
     <input id={id} list={`${id}-list`} value={value} onChange={e => onValue(e.target.value)} placeholder={hint} className={inputCls} autoComplete="off" />
-    <datalist id={`${id}-list`}>{options.filter(m => /^cx\/gpt-/.test(m)).map(m => <option key={m} value={m} />)}</datalist>
+    <datalist id={`${id}-list`}>{options.filter(m => /^(cx|xevo)\/gpt-/.test(m)).map(m => <option key={m} value={m} />)}</datalist>
   </div>
 );
 
@@ -48,8 +48,8 @@ const SettingsPanel: React.FC<Props> = ({ settings, onChange, rememberKey, onRem
       const [c, i] = await Promise.all([listModels(settings, 'chat'), listModels(settings, 'image').catch(() => [] as string[])]);
       setChatModels(c); setImageModels(i);
       const patch: Partial<NineRouterSettings> = {};
-      if (!c.includes(settings.textModel)) patch.textModel = c.includes(DEFAULT_SETTINGS.textModel) ? DEFAULT_SETTINGS.textModel : c.find(m => /^cx\/gpt-/.test(m)) || '';
-      if (!i.includes(settings.imageModel)) patch.imageModel = i.includes(DEFAULT_SETTINGS.imageModel) ? DEFAULT_SETTINGS.imageModel : i.find(m => /^cx\/gpt-/.test(m)) || '';
+      if (!c.includes(settings.textModel)) patch.textModel = c.includes(DEFAULT_SETTINGS.textModel) ? DEFAULT_SETTINGS.textModel : c.find(m => /^(cx|xevo)\/gpt-/.test(m)) || '';
+      if (!i.includes(settings.imageModel)) patch.imageModel = i.includes(DEFAULT_SETTINGS.imageModel) ? DEFAULT_SETTINGS.imageModel : i.find(m => /^(cx|xevo)\/gpt-/.test(m)) || '';
       if (Object.keys(patch).length) set(patch);
       setStatus({ ok: true, msg: `Terhubung. ${c.length} model teks, ${i.length} model gambar tersedia.` });
     } catch (e) {
